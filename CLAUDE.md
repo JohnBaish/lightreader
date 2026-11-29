@@ -76,8 +76,9 @@ build; Chromium at 1200px and 844×390, and 390, 375, 360 and 320px with touch, 
 December: no errors, no sideways scroll, nothing spilling out of a card; "Print this month" is one A4 page with the
 new headings. **Couldn't check:** a real phone. **Live** at John's word: `main` fast-forwarded, the new
 build checked on lightreader.baish.net, and the branch deleted with "Delete merged branches" (trial run, then the
-real run). `claude/adoring-davinci-drczxf` (Nightreader's early work, since moved to its own repo) is unmerged and was
-left alone.
+real run). Then, at John's word, `claude/adoring-davinci-drczxf` (Nightreader's early work, since moved to its own
+repo, never merged here) deleted with the same job, trial run first; kept as the tag
+`archive/claude/adoring-davinci-drczxf`. `main` is now the only branch.
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 

@@ -62,6 +62,20 @@ Key points:
 
 ## Log
 
+### November 29th 2026: "Getting light" and "Getting dark" in Day by day (branch `claude/half-light-lightreader-layout-0dtncw`, not merged; Claude Code)
+
+**John:** the phone cards' "Half-light 07:05 – 16:39" read as if half-light lasted all day (the two times are when it
+starts in the morning and ends in the evening). **Phone cards:** two rows, "Getting light 07:05 – 07:44" (half-light
+starts to sunrise) and "Getting dark 16:00 – 16:39" (sunset to dark), daylight length on the right (John's idea and
+look). Below 390px the spacing tightens so each row stays on one line; below 340px each label sits above its times.
+**Computer table:** grouped headings, "Getting light" over "Starts" and "Sunrise", "Getting dark" over "Sunset" and
+"Dark", then "Very dark" and "Daylight"; the six time columns are equal widths, with a narrow gap between groups.
+Each group is tinted in its colour from the key (John chose option C of three, light and dark); in dark mode the very-dark
+column uses a lighter violet, since the band colour is darker than the card. **Verified:** tsc, lint, `npm run check`,
+build; Chromium at 1200px and 844×390, and 390, 375, 360 and 320px with touch, light and dark, RG4 and TD15 in June and
+December: no errors, no sideways scroll, nothing spilling out of a card; "Print this month" is one A4 page with the
+new headings. **Couldn't check:** a real phone.
+
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.

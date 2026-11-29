@@ -140,8 +140,8 @@ function MonthTable({ m, today, highlight, narrow }: { m: YearView['months'][num
           <li key={r.date} className={cls(r)} data-date={r.date}>
             <span className="day-card-date"><small>{weekday(r.date).slice(0, 3)}</small>{Number(r.date.slice(8))}</span>
             <span className="day-card-times">
-              <b className="mono">{r.sunrise && r.sunset ? `${r.sunrise} – ${r.sunset}` : riseSet(r)}</b>
-              <small>{r.civilDawn && r.civilDusk ? `Half-light ${r.civilDawn} – ${r.civilDusk}` : 'Half-light all night'}</small>
+              <span><small>Getting light</small><b className="mono">{r.civilDawn ?? 'never'} – {r.sunrise ?? 'never'}</b></span>
+              <span><small>Getting dark</small><b className="mono">{r.sunset ?? 'never'} – {r.civilDusk ?? 'never'}</b></span>
             </span>
             <span className="day-card-length">{r.daylight}</span>
           </li>,
@@ -151,20 +151,29 @@ function MonthTable({ m, today, highlight, narrow }: { m: YearView['months'][num
   }
   return (
     <table className="day-table">
+      {/* Even columns, the times grouped as on the phone cards (John, November 29th 2026). */}
+      <colgroup><col className="col-date" /><col span={6} /></colgroup>
       <thead>
-        <tr><th>Date</th><th>Half-light</th><th>Sunrise</th><th>Sunset</th><th>Half-light ends</th><th>Very dark</th><th>Daylight</th></tr>
+        <tr className="group-row">
+          <th rowSpan={2}>Date</th>
+          <th colSpan={2} className="c-light g-start">Getting light</th>
+          <th colSpan={2} className="c-dark g-start">Getting dark</th>
+          <th rowSpan={2} className="c-vdark g-start">Very dark</th>
+          <th rowSpan={2} className="c-day g-start">Daylight</th>
+        </tr>
+        <tr><th className="c-light g-start">Starts</th><th className="c-light">Sunrise</th><th className="c-dark g-start">Sunset</th><th className="c-dark">Dark</th></tr>
       </thead>
       <tbody>
         {m.rows.flatMap((r) => [
           marks.has(r.date) && <tr key={`m${r.date}`} className="clock-mark"><td colSpan={7}>{marks.get(r.date)}</td></tr>,
           <tr key={r.date} className={cls(r)} data-date={r.date}>
             <td>{weekday(r.date).slice(0, 3)} {ordinal(Number(r.date.slice(8)))} {todayTag(r)}</td>
-            <td className="mono">{r.civilDawn ?? never}</td>
-            <td className="mono">{r.sunrise ?? never}</td>
-            <td className="mono">{r.sunset ?? never}</td>
-            <td className="mono">{r.civilDusk ?? never}</td>
-            <td className="mono">{r.nauticalDusk ?? never}</td>
-            <td>{r.daylight}</td>
+            <td className="mono c-light g-start">{r.civilDawn ?? never}</td>
+            <td className="mono c-light">{r.sunrise ?? never}</td>
+            <td className="mono c-dark g-start">{r.sunset ?? never}</td>
+            <td className="mono c-dark">{r.civilDusk ?? never}</td>
+            <td className="mono c-vdark g-start">{r.nauticalDusk ?? never}</td>
+            <td className="c-day g-start">{r.daylight}</td>
           </tr>,
         ])}
       </tbody>

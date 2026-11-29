@@ -62,7 +62,7 @@ Key points:
 
 ## Log
 
-### November 29th 2026: "Getting light" and "Getting dark" in Day by day (branch `claude/half-light-lightreader-layout-0dtncw`, not merged; Claude Code)
+### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 
 **John:** the phone cards' "Half-light 07:05 – 16:39" read as if half-light lasted all day (the two times are when it
 starts in the morning and ends in the evening). **Phone cards:** two rows, "Getting light 07:05 – 07:44" (half-light
@@ -74,7 +74,10 @@ Each group is tinted in its colour from the key (John chose option C of three, l
 column uses a lighter violet, since the band colour is darker than the card. **Verified:** tsc, lint, `npm run check`,
 build; Chromium at 1200px and 844×390, and 390, 375, 360 and 320px with touch, light and dark, RG4 and TD15 in June and
 December: no errors, no sideways scroll, nothing spilling out of a card; "Print this month" is one A4 page with the
-new headings. **Couldn't check:** a real phone.
+new headings. **Couldn't check:** a real phone. **Live** at John's word: `main` fast-forwarded, the new
+build checked on lightreader.baish.net, and the branch deleted with "Delete merged branches" (trial run, then the
+real run). `claude/adoring-davinci-drczxf` (Nightreader's early work, since moved to its own repo) is unmerged and was
+left alone.
 
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 

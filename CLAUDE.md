@@ -1457,3 +1457,17 @@ Pictures `design/previews/opening-text-2026-11-23/`.
 
 **Live (2026-11-23):** John: "No changes. Let's publish it." `main` fast-forwarded to the branch, wording exactly as drafted.
 For John: in Search Console, URL Inspection of `https://lightreader.baish.net/`, then Request indexing.
+
+### 2026-12-10 — "today" and "tomorrow" in place of dates: mock-ups for John (branch `claude/cool-archimedes-iwmu11`, not merged)
+
+**John** asked which dates turn into "today" and so on as the days pass. Few did: runs started "from December 10th" on
+December 10th, tomorrow was "December 26th (Saturday)", and a turning point vanished on the day itself (no "Shortest
+day: today"). **What:** `dayIn()`/`daysIn()` (`sentences/words.ts`) give "today" and "tomorrow" (weekday brackets two to
+six days ahead), with `onDay()` for "on …"; `comingUp.ts` lets today be a turning point (yesterday added to its list; a
+run starts no earlier than today), "Shortest day: tomorrow, with …", "Spring equinox: tomorrow."; `lightAt.ts` "until the
+clocks go forward tomorrow", and "Even today, the darkest evening, half-light ends at 16:35." Covers Looking ahead,
+Looking back, "Is it light at…?" and Pace of change. **Still drops:** a turning point's line the day after its very day,
+though its run of the same minute goes on (Dec 13, Dec 31): to raise with John. **Verified:** tsc, lint, build, checks
+(14 + 17 + 15; new: the countdown on December 10th, 20th, 21st, 25th and 30th); Chromium as an iPhone 13, dark, clock set to
+December 10th, 12th, 21st and 25th: the card as above, no errors, no sideways scroll. Pictures
+`design/previews/today-tomorrow-2026-12-10/`.

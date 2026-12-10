@@ -19,7 +19,7 @@ import { addMonths } from '../year.ts'
 import { addDays, ukParts } from '../ukTime.ts'
 import { bestWithTies, clockChanges, clockSeconds, dayOf, daysAhead, daysBetween, offsetOn, runAround, shown, type SkyContext } from './context.ts'
 import { numberWord } from '../words.ts'
-import { dayIn, inDays, daysIn } from './words.ts'
+import { dayIn, inDays, daysIn, onDay } from './words.ts'
 
 export const CLOCK_CHANGE_NOTICE_DAYS = 70
 /** A threshold lasting longer than this (about eight months) is hardly news: "after 05:00
@@ -146,12 +146,13 @@ const TURNS: Turn[] = [
 
 function turningPoints(ctx: SkyContext, ahead: DayFigures[], windowLength: number): Item[] {
   const items: Item[] = []
-  const list = [dayOf(ctx, ctx.today), ...ahead]
-  if (list.some((d, i) => i <= windowLength + 1 && (!d.sunrise || !d.sunset))) return items
+  // Yesterday first, so today itself can be the turning point ("Shortest day: today, …").
+  const list = [dayOf(ctx, addDays(ctx.today, -1)), dayOf(ctx, ctx.today), ...ahead]
+  if (list.some((d, i) => i <= windowLength + 2 && (!d.sunrise || !d.sunset))) return items
   for (const t of TURNS) {
     for (const low of [true, false]) {
       const sign = low ? 1 : -1
-      for (let i = 1; i <= windowLength; i++) {
+      for (let i = 1; i <= windowLength + 1; i++) {
         const [a, b, c] = [list[i - 1], list[i], list[i + 1]]
         if (changesClock(b) || changesClock(c)) continue
         const v = sign * t.key(b)
@@ -170,29 +171,30 @@ function turnText(ctx: SkyContext, t: Turn, low: boolean, list: DayFigures[], i:
     // "Shortest day: Monday December 21st, 55 days from now, with 7h 50m of daylight, 2h 8m
     // less than today." (John, 28 October, J4; the difference from exact times, rule H)
     const n = daysBetween(ctx.today, day.date)
-    const when = n === 0 ? 'today' : n === 1 ? 'tomorrow' : `${numberWord(n)} days from now`
     const diff = daylight(day) - daylight(dayOf(ctx, ctx.today))
     const than = Math.abs(diff) < 60_000 ? 'much the same as today' : `${duration(diff)} ${diff > 0 ? 'more' : 'less'} than today`
-    return n === 0
-      ? `${label}: today, with ${duration(daylight(day))} of daylight.`
-      : `${label}: ${dayIn(ctx, day.date)}, ${when}, with ${duration(daylight(day))} of daylight, ${than}.`
+    if (n === 0) return `${label}: today, with ${duration(daylight(day))} of daylight.`
+    if (n === 1) return `${label}: tomorrow, with ${duration(daylight(day))} of daylight, ${than}.`
+    return `${label}: ${dayIn(ctx, day.date)}, ${numberWord(n)} days from now, with ${duration(daylight(day))} of daylight, ${than}.`
   }
   const at = (d: DayFigures) => d[t.event!]!
   const minute = shown(at(day))
-  const [first, last] = runAround(list, i, (d) => !!d[t.event!] && !changesClock(d) && shown(at(d)) === minute)
-  // The very day, and any within a second of it (rule G), among the neighbours.
-  const near = list.slice(Math.max(0, i - 3), i + 4).filter((d) => !changesClock(d))
+  // The run of days showing that minute, from today at the earliest (not yesterday).
+  const [first, last] = runAround(list, i, (d) => d.date >= ctx.today && !!d[t.event!] && !changesClock(d) && shown(at(d)) === minute)
+  // The very day, and any within a second of it (rule G), among the neighbours from today.
+  const near = list.slice(Math.max(1, i - 3), i + 4).filter((d) => !changesClock(d))
   const ties = bestWithTies(near, (d) => (low ? 1 : -1) * t.key(d))
   const very = low ? 'very earliest' : 'very latest'
   const head = `${label}: ${clock(at(day))}`
-  if (first.date === last.date) return `${head}, on ${dayIn(ctx, day.date)}.`
+  if (first.date === last.date) return `${head}, ${onDay(ctx, day.date)}.`
   const [a, b] = daysIn(ctx, first.date, last.date)
   const run = `${head}, every day from ${a} to ${b}.`
   if (ties.length > 1) {
     const names = ties.map((d) => dayIn(ctx, d.date))
-    return `${run} Within that period, the ${very} are on ${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, a fraction of a second apart.`
+    const on = names[0] === 'today' || names[0] === 'tomorrow' ? '' : 'on '
+    return `${run} Within that period, the ${very} are ${on}${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, a fraction of a second apart.`
   }
-  return `${run} Within that period, the ${very} is on ${dayIn(ctx, ties[0].date)}.`
+  return `${run} Within that period, the ${very} is ${onDay(ctx, ties[0].date)}.`
 }
 
 /** "Clocks go forward in nine days, on Sunday March 28th: sunset jumps from 18:28 to 19:30."
@@ -232,6 +234,6 @@ function equinoxLine(ctx: SkyContext): Item[] {
     .find((e) => e.date >= ctx.today)
   if (!next) return []
   const n = daysBetween(ctx.today, next.date)
-  const when = n === 0 ? 'today' : n === 1 ? `tomorrow, ${dayIn(ctx, next.date)}` : `${dayIn(ctx, next.date)}, ${numberWord(n)} days from now`
+  const when = n === 0 ? 'today' : n === 1 ? 'tomorrow' : `${dayIn(ctx, next.date)}, ${numberWord(n)} days from now`
   return [{ date: next.date, text: `${next.name}: ${when}.` }]
 }

@@ -16,15 +16,25 @@ export function rangeIn(ctx: SkyContext, a: string, b: string): [string, string]
 }
 
 /** A date in "Looking back", "Looking ahead" and "Is it light at…?" (John, 28 October): no
- *  weekday ("February 2nd"), except a date one to six days ahead, which gives it in brackets
- *  ("November 3rd (Tuesday)"); the year as for `dateIn`. */
+ *  weekday ("February 2nd"), except a date two to six days ahead, which gives it in brackets
+ *  ("November 3rd (Tuesday)"); today and tomorrow as "today" and "tomorrow"; the year as
+ *  for `dateIn`. */
 function shortDate(ctx: SkyContext, date: string, withYear: boolean): string {
+  const ahead = daysBetween(ctx.today, date)
+  // Today and tomorrow by name, so a line counts down as the days go by (John, December 10th).
+  if (ahead === 0) return 'today'
+  if (ahead === 1) return 'tomorrow'
   const full = longDate(date, withYear)
   const space = full.indexOf(' ')
-  const ahead = daysBetween(ctx.today, date)
   return ahead >= 1 && ahead <= 6 ? `${full.slice(space + 1)} (${full.slice(0, space)})` : full.slice(space + 1)
 }
 export const dayIn = (ctx: SkyContext, date: string) => shortDate(ctx, date, Math.abs(daysBetween(ctx.today, date)) > 300)
+
+/** "on February 2nd", but "today" and "tomorrow" without "on". */
+export const onDay = (ctx: SkyContext, date: string) => {
+  const d = dayIn(ctx, date)
+  return d === 'today' || d === 'tomorrow' ? d : `on ${d}`
+}
 
 /** Two dates for "from … to …" in those groups: the year on both if either needs it. */
 export function daysIn(ctx: SkyContext, a: string, b: string): [string, string] {

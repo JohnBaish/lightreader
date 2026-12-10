@@ -12,7 +12,7 @@ import { clock } from '../format.ts'
 import type { DayFigures } from '../sun.ts'
 import { addDays } from '../ukTime.ts'
 import { bestWithTies, clockSeconds, dayOf, daysAhead, offsetOn, shown, type SkyContext } from './context.ts'
-import { dayIn } from './words.ts'
+import { dayIn, onDay } from './words.ts'
 
 /** A time of day as "HH:MM", e.g. "07:30". */
 export type TimeOfDay = string
@@ -45,7 +45,7 @@ function change(days: DayFigures[], test: (d: DayFigures) => boolean): { last: D
 }
 
 const clockWords = (ctx: SkyContext, firstOfNew: string) =>
-  `the clocks go ${offsetOn(firstOfNew) > offsetOn(addDays(firstOfNew, -1)) ? 'forward' : 'back'} on ${dayIn(ctx, firstOfNew)}`
+  `the clocks go ${offsetOn(firstOfNew) > offsetOn(addDays(firstOfNew, -1)) ? 'forward' : 'back'} ${onDay(ctx, firstOfNew)}`
 
 export function lightAtSentences(ctx: SkyContext, time: TimeOfDay): string[] {
   const t = minutesOf(time)
@@ -90,8 +90,11 @@ function lightSentence(ctx: SkyContext, days: DayFigures[], time: TimeOfDay, t: 
   const names = worst.map((d) => dayIn(ctx, d.date)).join(' and ')
   const verb = morning ? 'starts' : 'ends'
   const which = morning ? 'morning' : 'evening'
-  const nameWords = worst.length > 1 ? `the darkest ${which}s, ${names}` : `the darkest ${which}, ${names}`
-  return `${time} is always at least half-light here. Even on ${nameWords}, half-light ${verb} at ${clock(worst[0][event]!)}.`
+  // One day that's today or tomorrow: "Even today, the darkest evening, …" (December 10th).
+  const even = worst.length === 1 && (names === 'today' || names === 'tomorrow')
+    ? `Even ${names}, the darkest ${which}`
+    : worst.length > 1 ? `Even on the darkest ${which}s, ${names}` : `Even on the darkest ${which}, ${names}`
+  return `${time} is always at least half-light here. ${even}, half-light ${verb} at ${clock(worst[0][event]!)}.`
 }
 
 /** "The sun is up by 07:30 until Friday November 20th." / "The sun is up at 17:30 again

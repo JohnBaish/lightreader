@@ -177,20 +177,30 @@ check('coming up: only the soonest hour for sunrise and for sunset; the spring r
 
 check('looking ahead: the next equinox, whenever it is, in date order (John, 28 October)', () => {
   const eq = (iso: string) => comingUpSentences(ctxFor('RG1', iso)).filter((s) => /equinox|Longest day|Shortest day/.test(s))
-  assert.deepEqual(eq('2027-03-19T10:00:00Z'), ['Spring equinox: tomorrow, March 20th (Saturday).'])
+  assert.deepEqual(eq('2027-03-19T10:00:00Z'), ['Spring equinox: tomorrow.'])
   assert.deepEqual(eq('2027-03-20T10:00:00Z'), ['Spring equinox: today.'])
   // After the longest day, which falls inside the three months.
   assert.deepEqual(eq('2027-06-01T10:00:00Z'), [
     'Longest day: June 21st, 20 days from now, with 16h\u00a038m of daylight, 20m more than today.',
     'Autumn equinox: September 23rd, 114 days from now.',
   ])
-  assert.equal(eq('2027-09-22T10:00:00Z')[0], 'Autumn equinox: tomorrow, September 23rd (Thursday).')
+  assert.equal(eq('2027-09-22T10:00:00Z')[0], 'Autumn equinox: tomorrow.')
 })
 
-check('dates in Looking back, Looking ahead and Is it light at…?: the weekday only one to six days ahead, in brackets (John, 28 October)', () => {
+check('Looking ahead counts down: "from today", "tomorrow", and a turning point on the day itself (John, December 10th)', () => {
+  const on = (iso: string) => comingUpSentences(ctxFor('RG4', iso))
+  assert.ok(on('2026-12-10T09:00:00Z').some((s) => s.startsWith('Earliest sunset: 15:55, every day from today to December 17th.')))
+  assert.ok(on('2026-12-20T09:00:00Z').includes('Shortest day: tomorrow, with 7h\u00a050m of daylight, much the same as today.'))
+  assert.ok(on('2026-12-21T09:00:00Z').includes('Shortest day: today, with 7h\u00a050m of daylight.'))
+  assert.ok(on('2026-12-25T09:00:00Z').includes('First sunset at 16:00 or later: tomorrow.'))
+  assert.ok(on('2026-12-30T09:00:00Z').some((s) => s.endsWith('the very latest are today and tomorrow, a fraction of a second apart.')))
+})
+
+check('dates in Looking back, Looking ahead and Is it light at…?: today and tomorrow by name, the weekday only two to six days ahead, in brackets (John, 28 October)', () => {
   const ctx = ctxFor('RG1', '2026-10-28T10:00:00Z') // a Wednesday
-  assert.equal(dayIn(ctx, '2026-10-28'), 'October 28th')
-  assert.equal(dayIn(ctx, '2026-10-29'), 'October 29th (Thursday)')
+  assert.equal(dayIn(ctx, '2026-10-28'), 'today')
+  assert.equal(dayIn(ctx, '2026-10-29'), 'tomorrow')
+  assert.equal(dayIn(ctx, '2026-10-30'), 'October 30th (Friday)')
   assert.equal(dayIn(ctx, '2026-11-03'), 'November 3rd (Tuesday)')
   assert.equal(dayIn(ctx, '2026-11-04'), 'November 4th')
   assert.equal(dayIn(ctx, '2026-10-27'), 'October 27th')
@@ -223,9 +233,9 @@ check('the fresh look and John\'s amendments (28 October)', () => {
   // 3.1: only the first run of near-tied darkest days, never the same days a year on.
   // On December 11th the 12th is tomorrow, so it keeps its weekday in brackets (John, 28 October).
   assert.equal(lightAtSentences(ctxFor('RG1', '2026-12-11T10:00:00Z'), '16:00')[0],
-    '16:00 is always at least half-light here. Even on the darkest evenings, December 11th and December 12th (Saturday), half-light ends at 16:35.')
+    '16:00 is always at least half-light here. Even on the darkest evenings, today and tomorrow, half-light ends at 16:35.')
   assert.equal(lightAtSentences(ctxFor('RG1', '2026-12-12T10:00:00Z'), '16:00')[0],
-    '16:00 is always at least half-light here. Even on the darkest evening, December 12th, half-light ends at 16:35.')
+    '16:00 is always at least half-light here. Even today, the darkest evening, half-light ends at 16:35.')
   // J1: the daylight line only across a clock change.
   assert.deepEqual(fortnightSentences(ctxFor('RG1', '2026-11-10T10:00:00Z')), [
     'A week ago the sun rose at 07:01 (12m earlier) and set at 16:33 (12m later).',

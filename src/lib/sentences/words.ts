@@ -17,7 +17,7 @@ export function rangeIn(ctx: SkyContext, a: string, b: string): [string, string]
 
 /** A date in "Looking back", "Looking ahead" and "Is it light at…?" (John, 28 October): no
  *  weekday ("February 2nd"), except a date two to six days ahead, which gives it in brackets
- *  ("November 3rd (Tuesday)"); today and tomorrow as "today" and "tomorrow"; the year as
+ *  ("November 3rd (Tuesday)"); today and tomorrow by name; the year as
  *  for `dateIn`. */
 function shortDate(ctx: SkyContext, date: string, withYear: boolean): string {
   const ahead = daysBetween(ctx.today, date)

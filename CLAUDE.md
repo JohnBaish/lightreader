@@ -1466,8 +1466,13 @@ day: today"). **What:** `dayIn()`/`daysIn()` (`sentences/words.ts`) give "today"
 six days ahead), with `onDay()` for "on …"; `comingUp.ts` lets today be a turning point (yesterday added to its list; a
 run starts no earlier than today), "Shortest day: tomorrow, with …", "Spring equinox: tomorrow."; `lightAt.ts` "until the
 clocks go forward tomorrow", and "Even today, the darkest evening, half-light ends at 16:35." Covers Looking ahead,
-Looking back, "Is it light at…?" and Pace of change. **Still drops:** a turning point's line the day after its very day,
-though its run of the same minute goes on (Dec 13, Dec 31): to raise with John. **Verified:** tsc, lint, build, checks
-(14 + 17 + 15; new: the countdown on December 10th, 20th, 21st, 25th and 30th); Chromium as an iPhone 13, dark, clock set to
-December 10th, 12th, 21st and 25th: the card as above, no errors, no sideways scroll. Pictures
+Looking back, "Is it light at…?" and Pace of change. **Then (John, same day):** "from today" was misleading when the
+run began earlier, so a run now shows from its real first day (the list looks back 30 days, `RUN_LOOK_BACK`) and the
+line stays until the run ends: "Earliest sunset: 15:55, every day from December 8th to December 17th", "…the very
+earliest are on December 12th and today", then "were" once they've gone; the shortest and longest day go after their
+day. The old code cut every run at the day looked at, so on December 10th it said "from December 10th"; checked
+against Astronomy Engine directly: RG4 sunset shows 15:55 from December 8th to 17th, sunrise 08:09 from December 25th
+to January 5th. **Verified:** tsc, lint, build, checks
+(14 + 17 + 15; new: the countdown on December 10th to 30th); Chromium as an iPhone 13, dark, clock set to
+December 10th, 12th, 14th, 17th, 21st, 25th and 31st: the card as above, no errors, no sideways scroll. Pictures
 `design/previews/today-tomorrow-2026-12-10/`.

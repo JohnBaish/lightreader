@@ -187,9 +187,14 @@ check('looking ahead: the next equinox, whenever it is, in date order (John, 28 
   assert.equal(eq('2027-09-22T10:00:00Z')[0], 'Autumn equinox: tomorrow.')
 })
 
-check('Looking ahead counts down: "from today", "tomorrow", and a turning point on the day itself (John, December 10th)', () => {
+check('Looking ahead counts down: whole runs, "today", "tomorrow", and a turning point on the day itself (John, December 10th)', () => {
   const on = (iso: string) => comingUpSentences(ctxFor('RG4', iso))
-  assert.ok(on('2026-12-10T09:00:00Z').some((s) => s.startsWith('Earliest sunset: 15:55, every day from today to December 17th.')))
+  // A run shows from its real first day, and stays until it ends, "were" once the very days have gone.
+  assert.ok(on('2026-12-10T09:00:00Z').some((s) => s.startsWith('Earliest sunset: 15:55, every day from December 8th to December 17th.')))
+  assert.ok(on('2026-12-13T09:00:00Z').some((s) => s.endsWith('the very earliest are on December 12th and today, a fraction of a second apart.')))
+  assert.ok(on('2026-12-17T09:00:00Z').includes('Earliest sunset: 15:55, every day from December 8th to today. Within that period, the very earliest were on December 12th and December 13th, a fraction of a second apart.'))
+  assert.ok(!on('2026-12-18T09:00:00Z').some((s) => s.startsWith('Earliest sunset')))
+  assert.ok(!on('2026-12-22T09:00:00Z').some((s) => s.startsWith('Shortest day')))
   assert.ok(on('2026-12-20T09:00:00Z').includes('Shortest day: tomorrow, with 7h\u00a050m of daylight, much the same as today.'))
   assert.ok(on('2026-12-21T09:00:00Z').includes('Shortest day: today, with 7h\u00a050m of daylight.'))
   assert.ok(on('2026-12-25T09:00:00Z').includes('First sunset at 16:00 or later: tomorrow.'))

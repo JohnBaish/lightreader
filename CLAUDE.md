@@ -1484,3 +1484,10 @@ period", and sorts first; "Shortest day: today" is tagged too. Tied days don't m
 weekday). Pace of change drops "around" for a named day ("which happened yesterday", "which it reaches tomorrow",
 "which happened on Thursday"). Checks 14 + 18 + 15; pictures refreshed (phone light and dark, computer), no errors, no
 sideways scroll.
+**Then (John, same day):** the hour lines too: a short run we're in now ("**Now** The sun rises after 08:00, every day since
+Sunday and until January 17th"), found by looking back `LONGEST_RUN_DAYS`, takes its event's place at the top; only runs
+no longer than Looking ahead's window (`sinceUntil()`), so "after 06:00 since August 22nd" never shows. A year scanned
+day by day for RG4: Now hour lines only for the winter runs (before 16:00, November 30th to December 25th; after 08:00,
+December 13th to January 17th). Today's card gains "Now The sun sets before 16:00 …" in place of "First sunset at 16:00 or
+later: December 26th". Checks 14 + 18 + 15, lint, build; Chromium as an iPhone 13 and at 1200px, December 10th and 13th:
+no errors, no sideways scroll, sentences in about a second as before. **Live** at John's word.

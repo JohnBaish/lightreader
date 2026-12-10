@@ -173,7 +173,11 @@ check('coming up: only the soonest hour for sunrise and for sunset; the spring r
   assert.ok(march.includes('First sunrise at 06:00 or earlier: March 23rd (Tuesday), and again after the clocks go forward, on April 20th.'))
   assert.equal(march.filter((s) => s.startsWith('First sunrise')).length, 1)
   // December: the same "first" a year on is next year's, not a repeat.
-  assert.ok(comingUpSentences(ctxFor('RG1', '2026-12-21T10:00:00Z')).includes('First sunset at 16:00 or later: December 26th (Saturday).'))
+  const december = comingUpSentences(ctxFor('RG1', '2026-12-21T10:00:00Z'))
+  assert.ok(!december.some((s) => s.includes('and again')))
+  // A short run we're in now takes its hour's place (John, December 10th).
+  assert.ok(december.includes('{{now}} The sun sets before 16:00, every day since November 30th and until December 25th (Friday).'))
+  assert.ok(december.includes('{{now}} The sun rises after 08:00, every day since December 13th and until January 17th.'))
 })
 
 check('looking ahead: the next equinox, whenever it is, in date order (John, 28 October)', () => {
@@ -192,19 +196,19 @@ check('Looking ahead counts down: whole runs, "today", "tomorrow", and a turning
   const on = (iso: string) => comingUpSentences(ctxFor('RG4', iso))
   // A run shows from its real first day and stays until it ends; while we're in it, a "Now" tag
   // first and "since … and until …"; recent days by name (John, December 10th).
-  assert.ok(on('2026-12-08T09:00:00Z')[0] === '{{now}} Earliest sunset: 15:55, every day from today until December 17th. The very earliest are on December 12th (Saturday) and December 13th (Sunday), a fraction of a second apart.')
-  assert.ok(on('2026-12-10T09:00:00Z')[0] === '{{now}} Earliest sunset: 15:55, every day since Tuesday and until December 17th. The very earliest are on December 12th (Saturday) and December 13th (Sunday), a fraction of a second apart.')
-  assert.ok(on('2026-12-13T09:00:00Z')[0].endsWith('The very earliest are yesterday and today, a fraction of a second apart.'))
-  assert.ok(on('2026-12-14T09:00:00Z')[0].endsWith('The very earliest were on Saturday and Sunday, a fraction of a second apart.'))
-  assert.ok(on('2026-12-17T09:00:00Z')[0] === '{{now}} Earliest sunset: 15:55, every day since December 8th, ending today. The very earliest were on Saturday and Sunday, a fraction of a second apart.')
+  assert.ok(on('2026-12-08T09:00:00Z').includes('{{now}} Earliest sunset: 15:55, every day from today until December 17th. The very earliest are on December 12th (Saturday) and December 13th (Sunday), a fraction of a second apart.'))
+  assert.ok(on('2026-12-10T09:00:00Z').includes('{{now}} Earliest sunset: 15:55, every day since Tuesday and until December 17th. The very earliest are on December 12th (Saturday) and December 13th (Sunday), a fraction of a second apart.'))
+  assert.ok(on('2026-12-13T09:00:00Z').some((x) => x.startsWith('{{now}} Earliest') && x.endsWith('The very earliest are yesterday and today, a fraction of a second apart.')))
+  assert.ok(on('2026-12-14T09:00:00Z').some((x) => x.startsWith('{{now}} Earliest') && x.endsWith('The very earliest were on Saturday and Sunday, a fraction of a second apart.')))
+  assert.ok(on('2026-12-17T09:00:00Z').includes('{{now}} Earliest sunset: 15:55, every day since December 8th, ending today. The very earliest were on Saturday and Sunday, a fraction of a second apart.'))
   assert.ok(!on('2026-12-18T09:00:00Z').some((s) => s.includes('Earliest sunset')))
   assert.ok(!on('2026-12-22T09:00:00Z').some((s) => s.includes('Shortest day')))
   assert.ok(on('2026-12-25T09:00:00Z').includes('Latest sunrise: 08:09, every day from December 25th to January 5th.') === false)
   assert.ok(on('2026-12-20T09:00:00Z').includes('Shortest day: tomorrow, with 7h\u00a050m of daylight, much the same as today.'))
-  assert.ok(on('2026-12-21T09:00:00Z')[0] === '{{now}} Shortest day: today, with 7h\u00a050m of daylight.')
-  assert.ok(on('2026-12-25T09:00:00Z').includes('First sunset at 16:00 or later: tomorrow.'))
-  assert.ok(on('2026-12-30T09:00:00Z')[0].endsWith('The very latest are today and tomorrow, a fraction of a second apart.'))
-  assert.equal(plainText(on('2026-12-21T09:00:00Z')[0]), 'Now: Shortest day: today, with 7h\u00a050m of daylight.')
+  assert.ok(on('2026-12-21T09:00:00Z').includes('{{now}} Shortest day: today, with 7h\u00a050m of daylight.'))
+  assert.ok(on('2026-12-25T09:00:00Z').includes('{{now}} The sun sets before 16:00, every day since November 30th, ending today.'))
+  assert.ok(on('2026-12-30T09:00:00Z').some((x) => x.endsWith('The very latest are today and tomorrow, a fraction of a second apart.')))
+  assert.equal(plainText(on('2026-12-21T09:00:00Z').find((x) => x.includes('Shortest'))!), 'Now: Shortest day: today, with 7h\u00a050m of daylight.')
 })
 
 check('Pace of change: no "around" for a day with a name (John, December 10th)', () => {

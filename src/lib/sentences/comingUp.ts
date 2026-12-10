@@ -72,11 +72,26 @@ function crossings(list: DayFigures[], from: number, to: number): Crossing[] {
  *  then both go in one line. */
 function hourCrossings(ctx: SkyContext, ahead: DayFigures[], windowLength: number): Item[] {
   const items: Item[] = []
-  const list = [dayOf(ctx, ctx.today), ...ahead]
-  const found = crossings(list, 1, windowLength)
+  // Back as far as a run can last, so a run we're in now is found where it began (John,
+  // December 10th: "Now The sun rises after 08:00, every day since Sunday and until …").
+  const back = Array.from({ length: LONGEST_RUN_DAYS + 1 }, (_, k) => dayOf(ctx, addDays(ctx.today, k - LONGEST_RUN_DAYS - 1)))
+  const list = [...back, dayOf(ctx, ctx.today), ...ahead]
+  const todayAt = back.length
+  const found = crossings(list, 1, todayAt + windowLength)
   for (const event of ['sunrise', 'sunset'] as const) {
-    // The soonest crossing that makes a line (a run lasting most of the year doesn't).
-    for (const c of found.filter((x) => x.event === event)) {
+    // A run we're in now first, the most recent; otherwise the soonest crossing from today
+    // that makes a line (a run lasting most of the year doesn't).
+    const mine = found.filter((x) => x.event === event)
+    const ongoing = mine.filter((x) => x.i < todayAt).reverse()
+    const later = mine.filter((x) => x.i >= todayAt)
+    // Only a short run, no longer than Looking ahead's window: one lasting most of the year
+    // ("after 06:00 since August 22nd") isn't news, and the next hour's line says more.
+    const now = ongoing.map((c) => crossingLine(ctx, list, c, windowLength)).find((it) => it && it.text.startsWith(NOW))
+    if (now) {
+      items.push(now)
+      continue
+    }
+    for (const c of later) {
       const item = crossingLine(ctx, list, c)
       if (item) {
         items.push(item)
@@ -87,7 +102,7 @@ function hourCrossings(ctx: SkyContext, ahead: DayFigures[], windowLength: numbe
   return items
 }
 
-function crossingLine(ctx: SkyContext, list: DayFigures[], c: Crossing): Item | null {
+function crossingLine(ctx: SkyContext, list: DayFigures[], c: Crossing, maxNowDays = Infinity): Item | null {
   const event = c.event
   const cur = list[c.i]
   const darker = event === 'sunrise' ? c.later : !c.later
@@ -97,7 +112,13 @@ function crossingLine(ctx: SkyContext, list: DayFigures[], c: Crossing): Item | 
       : (d: DayFigures) => !!d.sunset && shown(d.sunset) < c.h
     const last = runEnd(list, c.i, test)
     const verb = event === 'sunrise' ? `The sun rises after ${hh(c.h)}` : `The sun sets before ${hh(c.h)}`
-    return last ? { date: cur.date, text: `${verb} ${fromUntil(ctx, cur, last)}.` } : null
+    if (!last) return null
+    if (cur.date <= ctx.today) {
+      // A run we're in now: the "Now" tag, "since … and until …", first in the list.
+      if (last.day.date < ctx.today || daysBetween(cur.date, last.day.date) > maxNowDays) return null
+      return { date: '', text: `${NOW}${verb}, ${sinceUntil(ctx, cur, last)}.` }
+    }
+    return { date: cur.date, text: `${verb} ${fromUntil(ctx, cur, last)}.` }
   }
   const what = event === 'sunrise' ? `First sunrise at ${hh(c.h)} or earlier` : `First sunset at ${hh(c.h)} or later`
   // The same first again, after a clock change has undone it (John's point 4).
@@ -135,6 +156,21 @@ function fromUntil(ctx: SkyContext, start: DayFigures, end: { day: DayFigures; b
   const change = addDays(end.day.date, 1)
   const [a, b] = daysIn(ctx, start.date, change)
   return `from ${a} until the clocks go ${offsetOn(change) > offsetOn(end.day.date) ? 'forward' : 'back'} on ${b}`
+}
+
+/** For a run we're in now: "every day since Sunday and until January 17th", "every day from
+ *  today until …", "every day since December 8th, ending today", or "… until the clocks go
+ *  forward on Sunday March 28th" (or "tomorrow"). */
+function sinceUntil(ctx: SkyContext, start: DayFigures, end: { day: DayFigures; byClocks: boolean }): string {
+  const [a, b] = daysIn(ctx, start.date, end.day.date)
+  const from = start.date === ctx.today ? 'every day from today' : `every day since ${a}`
+  if (end.byClocks) {
+    const change = addDays(end.day.date, 1)
+    const way = offsetOn(change) > offsetOn(end.day.date) ? 'forward' : 'back'
+    return `${from}, until the clocks go ${way} ${onDay(ctx, change)}`
+  }
+  if (end.day.date === ctx.today) return `${from}, ending today`
+  return start.date === ctx.today ? `${from} until ${b}` : `${from} and until ${b}`
 }
 
 type Turn = { key: (d: DayFigures) => number; low: string; high: string; event: 'sunrise' | 'sunset' | null }

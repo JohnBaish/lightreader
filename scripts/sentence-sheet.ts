@@ -5,7 +5,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { allGroups, makeContext } from '../src/lib/sentences/index.ts'
-import { plainText, sentenceParts } from '../src/lib/sentences/words.ts'
+import { NOW, plainText, sentenceParts } from '../src/lib/sentences/words.ts'
 import { BAND_LABEL, type Band } from '../src/lib/bands.ts'
 import { clock, longDate } from '../src/lib/format.ts'
 import { ukParts } from '../src/lib/ukTime.ts'
@@ -90,7 +90,7 @@ if (out) {
     'daylight': ['#f2cf86', '#201e1d'], 'half-light': ['#d98e57', '#201e1d'], 'dark': ['#7b6577', '#ffffff'],
     'very-dark': ['#463c55', '#ffffff'], 'true-night': ['#24212f', '#ffffff'],
   }
-  const tagged = (x: string) => sentenceParts(x).map((p) => 'text' in p ? esc(p.text)
+  const tagged = (x: string) => sentenceParts(x.replace(NOW, 'Now: ')).map((p) => 'text' in p ? esc(p.text)
     : `<span class="band" style="background:${BAND_COLOUR[p.band][0]};color:${BAND_COLOUR[p.band][1]}">${BAND_LABEL[p.band]}</span>`).join('')
   const template = readFileSync('.claude/skills/fresh-look/report-template.html', 'utf8')
   const head = template.slice(0, template.indexOf('</style>')) + `

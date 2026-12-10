@@ -17,24 +17,36 @@ export function rangeIn(ctx: SkyContext, a: string, b: string): [string, string]
 
 /** A date in "Looking back", "Looking ahead" and "Is it light at…?" (John, 28 October): no
  *  weekday ("February 2nd"), except a date two to six days ahead, which gives it in brackets
- *  ("November 3rd (Tuesday)"); today and tomorrow by name; the year as
- *  for `dateIn`. */
+ *  ("November 3rd (Tuesday)"); yesterday, today and tomorrow by name, and two to six days
+ *  back the weekday alone ("Tuesday"); the year as for `dateIn`. */
 function shortDate(ctx: SkyContext, date: string, withYear: boolean): string {
   const ahead = daysBetween(ctx.today, date)
-  // Today and tomorrow by name, so a line counts down as the days go by (John, December 10th).
+  // Recent days by name, so a line counts down as the days go by (John, December 10th):
+  // yesterday, today, tomorrow; two to six days back, the weekday alone ("Tuesday").
+  if (ahead === -1) return 'yesterday'
   if (ahead === 0) return 'today'
   if (ahead === 1) return 'tomorrow'
   const full = longDate(date, withYear)
   const space = full.indexOf(' ')
+  if (ahead >= -6 && ahead <= -2) return full.slice(0, space)
   return ahead >= 1 && ahead <= 6 ? `${full.slice(space + 1)} (${full.slice(0, space)})` : full.slice(space + 1)
 }
 export const dayIn = (ctx: SkyContext, date: string) => shortDate(ctx, date, Math.abs(daysBetween(ctx.today, date)) > 300)
 
-/** "on February 2nd", but "today" and "tomorrow" without "on". */
+/** Yesterday, today and tomorrow: the days named without "on". */
+export const isNamedDay = (d: string) => d === 'yesterday' || d === 'today' || d === 'tomorrow'
+
+/** "on February 2nd", but "today", "tomorrow" and "yesterday" without "on". */
 export const onDay = (ctx: SkyContext, date: string) => {
   const d = dayIn(ctx, date)
-  return d === 'today' || d === 'tomorrow' ? d : `on ${d}`
+  return isNamedDay(d) ? d : `on ${d}`
 }
+
+/** A line about a period we're in now starts with this: on the page a small "Now" tag
+ *  (John, December 10th, option B); in plain text "Now:". */
+export const NOW = '{{now}} '
+export const nowPart = (s: string): { now: boolean; rest: string } =>
+  s.startsWith(NOW) ? { now: true, rest: s.slice(NOW.length) } : { now: false, rest: s }
 
 /** Two dates for "from … to …" in those groups: the year on both if either needs it. */
 export function daysIn(ctx: SkyContext, a: string, b: string): [string, string] {
@@ -52,7 +64,7 @@ const TAG = /\{\{(daylight|half-light|dark|very-dark|true-night)\}\}/g
 
 /** A sentence with its tags as plain text: "{{very-dark}}" becomes "very dark" in
  *  quotation marks. */
-export const plainText = (s: string) => s.replace(TAG, (_, b: Band) => `"${BAND_LABEL[b].toLowerCase()}"`)
+export const plainText = (s: string) => s.replace(NOW, 'Now: ').replace(TAG, (_, b: Band) => `"${BAND_LABEL[b].toLowerCase()}"`)
 
 /** A sentence split into text and tags, for the page. */
 export function sentenceParts(s: string): ({ text: string } | { band: Band })[] {

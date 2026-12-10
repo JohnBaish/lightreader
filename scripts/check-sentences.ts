@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { allGroups, makeContext } from '../src/lib/sentences/index.ts'
 import { acrossUkSentences } from '../src/lib/sentences/acrossUk.ts'
 import { comingUpSentences } from '../src/lib/sentences/comingUp.ts'
+import { pace } from '../src/lib/pace.ts'
 import { darknessSentences } from '../src/lib/sentences/darkness.ts'
 import { fortnightSentences } from '../src/lib/sentences/fortnight.ts'
 import { lightAtSentences } from '../src/lib/sentences/lightAt.ts'
@@ -189,26 +190,43 @@ check('looking ahead: the next equinox, whenever it is, in date order (John, 28 
 
 check('Looking ahead counts down: whole runs, "today", "tomorrow", and a turning point on the day itself (John, December 10th)', () => {
   const on = (iso: string) => comingUpSentences(ctxFor('RG4', iso))
-  // A run shows from its real first day, and stays until it ends, "were" once the very days have gone.
-  assert.ok(on('2026-12-10T09:00:00Z').some((s) => s.startsWith('Earliest sunset: 15:55, every day from December 8th to December 17th.')))
-  assert.ok(on('2026-12-13T09:00:00Z').some((s) => s.endsWith('the very earliest are on December 12th and today, a fraction of a second apart.')))
-  assert.ok(on('2026-12-17T09:00:00Z').includes('Earliest sunset: 15:55, every day from December 8th to today. Within that period, the very earliest were on December 12th and December 13th, a fraction of a second apart.'))
-  assert.ok(!on('2026-12-18T09:00:00Z').some((s) => s.startsWith('Earliest sunset')))
-  assert.ok(!on('2026-12-22T09:00:00Z').some((s) => s.startsWith('Shortest day')))
+  // A run shows from its real first day and stays until it ends; while we're in it, a "Now" tag
+  // first and "since … and until …"; recent days by name (John, December 10th).
+  assert.ok(on('2026-12-08T09:00:00Z')[0] === '{{now}} Earliest sunset: 15:55, every day from today until December 17th. The very earliest are on December 12th (Saturday) and December 13th (Sunday), a fraction of a second apart.')
+  assert.ok(on('2026-12-10T09:00:00Z')[0] === '{{now}} Earliest sunset: 15:55, every day since Tuesday and until December 17th. The very earliest are on December 12th (Saturday) and December 13th (Sunday), a fraction of a second apart.')
+  assert.ok(on('2026-12-13T09:00:00Z')[0].endsWith('The very earliest are yesterday and today, a fraction of a second apart.'))
+  assert.ok(on('2026-12-14T09:00:00Z')[0].endsWith('The very earliest were on Saturday and Sunday, a fraction of a second apart.'))
+  assert.ok(on('2026-12-17T09:00:00Z')[0] === '{{now}} Earliest sunset: 15:55, every day since December 8th, ending today. The very earliest were on Saturday and Sunday, a fraction of a second apart.')
+  assert.ok(!on('2026-12-18T09:00:00Z').some((s) => s.includes('Earliest sunset')))
+  assert.ok(!on('2026-12-22T09:00:00Z').some((s) => s.includes('Shortest day')))
+  assert.ok(on('2026-12-25T09:00:00Z').includes('Latest sunrise: 08:09, every day from December 25th to January 5th.') === false)
   assert.ok(on('2026-12-20T09:00:00Z').includes('Shortest day: tomorrow, with 7h\u00a050m of daylight, much the same as today.'))
-  assert.ok(on('2026-12-21T09:00:00Z').includes('Shortest day: today, with 7h\u00a050m of daylight.'))
+  assert.ok(on('2026-12-21T09:00:00Z')[0] === '{{now}} Shortest day: today, with 7h\u00a050m of daylight.')
   assert.ok(on('2026-12-25T09:00:00Z').includes('First sunset at 16:00 or later: tomorrow.'))
-  assert.ok(on('2026-12-30T09:00:00Z').some((s) => s.endsWith('the very latest are today and tomorrow, a fraction of a second apart.')))
+  assert.ok(on('2026-12-30T09:00:00Z')[0].endsWith('The very latest are today and tomorrow, a fraction of a second apart.'))
+  assert.equal(plainText(on('2026-12-21T09:00:00Z')[0]), 'Now: Shortest day: today, with 7h\u00a050m of daylight.')
 })
 
-check('dates in Looking back, Looking ahead and Is it light at…?: today and tomorrow by name, the weekday only two to six days ahead, in brackets (John, 28 October)', () => {
+check('Pace of change: no "around" for a day with a name (John, December 10th)', () => {
+  const p = (iso: string) => { const c = ctxFor('RG4', iso + 'T09:00:00Z'); return pace(c, iso, iso).sentences[1] }
+  assert.equal(p('2027-03-12'), 'The most it increases in a year is 3m\u00a058s a day, around March 18th (Thursday).')
+  assert.equal(p('2027-03-17'), 'The most it increases in a year is 3m\u00a058s a day, which it reaches tomorrow.')
+  assert.equal(p('2027-03-19'), 'The most it increases is 3m\u00a058s a day, which happened yesterday.')
+  assert.equal(p('2027-03-20'), 'The most it increases is 3m\u00a058s a day, which happened on Thursday.')
+  assert.equal(p('2027-03-26'), 'The most it increases is 3m\u00a058s a day, which happened this year around March 18th.')
+})
+
+check('dates in Looking back, Looking ahead and Is it light at…?: yesterday, today and tomorrow by name, the weekday alone two to six days back, the weekday in brackets two to six days ahead, in brackets (John, 28 October)', () => {
   const ctx = ctxFor('RG1', '2026-10-28T10:00:00Z') // a Wednesday
   assert.equal(dayIn(ctx, '2026-10-28'), 'today')
   assert.equal(dayIn(ctx, '2026-10-29'), 'tomorrow')
   assert.equal(dayIn(ctx, '2026-10-30'), 'October 30th (Friday)')
   assert.equal(dayIn(ctx, '2026-11-03'), 'November 3rd (Tuesday)')
   assert.equal(dayIn(ctx, '2026-11-04'), 'November 4th')
-  assert.equal(dayIn(ctx, '2026-10-27'), 'October 27th')
+  assert.equal(dayIn(ctx, '2026-10-27'), 'yesterday')
+  assert.equal(dayIn(ctx, '2026-10-26'), 'Monday')
+  assert.equal(dayIn(ctx, '2026-10-22'), 'Thursday')
+  assert.equal(dayIn(ctx, '2026-10-21'), 'October 21st')
   assert.equal(dayIn(ctx, '2026-01-08'), 'January 8th') // 293 days back: no year
   assert.equal(dayIn(ctx, '2025-12-20'), 'December 20th 2025') // 312 days back
   assert.deepEqual(daysIn(ctx, '2026-11-01', '2027-09-01'), ['November 1st 2026 (Sunday)', 'September 1st 2027'])

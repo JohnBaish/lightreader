@@ -1476,3 +1476,11 @@ to January 5th. **Verified:** tsc, lint, build, checks
 (14 + 17 + 15; new: the countdown on December 10th to 30th); Chromium as an iPhone 13, dark, clock set to
 December 10th, 12th, 14th, 17th, 21st, 25th and 31st: the card as above, no errors, no sideways scroll. Pictures
 `design/previews/today-tomorrow-2026-12-10/`.
+**Then (John, same day):** option B, the "Now" tag, and weekday alone for recent past days. `dayIn()`: "yesterday", and
+two to six days back the weekday alone ("Tuesday"). A run that includes today starts with `NOW` ("{{now}} ", in
+`words.ts`; `Sentences.tsx` draws it as `.now-tag`, accent-700 with the page colour as text; `plainText` "Now: "), reads
+"every day since Tuesday and until December 17th" ("every day from today until …", "… ending today"), drops "Within that
+period", and sorts first; "Shortest day: today" is tagged too. Tied days don't mix "Saturday and yesterday" (both by
+weekday). Pace of change drops "around" for a named day ("which happened yesterday", "which it reaches tomorrow",
+"which happened on Thursday"). Checks 14 + 18 + 15; pictures refreshed (phone light and dark, computer), no errors, no
+sideways scroll.

@@ -4,7 +4,7 @@
 
 import { duration } from './format.ts'
 import { dayOf, type SkyContext } from './sentences/context.ts'
-import { dayIn } from './sentences/words.ts'
+import { dayIn, isNamedDay } from './sentences/words.ts'
 import { daylight } from './sun.ts'
 import { addDays } from './ukTime.ts'
 
@@ -48,18 +48,25 @@ function paceSentences(ctx: SkyContext, change: (date: string) => number): strin
   let end = today
   while (sameWay(addDays(end, 1))) end = addDays(end, 1)
   const fastest = fastestIn(start, end, change)
+  // "around September 25th", but "yesterday", "tomorrow", "on Tuesday" for a day with a name
+  // (John, December 10th: "around yesterday" doesn't work).
+  const around = (date: string) => {
+    const d = dayIn(ctx, date)
+    if (isNamedDay(d)) return d
+    return /^[A-Z][a-z]+day$/.test(d) ? `on ${d}` : `around ${d}`
+  }
   if (fastest.date > today) {
-    out.push(`The most it ${growing ? 'increases' : 'reduces'} in a year is ${rate(fastest.change)} a day, around ${dayIn(ctx, fastest.date)}.`)
+    out.push(`The most it ${growing ? 'increases' : 'reduces'} in a year is ${rate(fastest.change)} a day, ${isNamedDay(dayIn(ctx, fastest.date)) ? `which it reaches ${dayIn(ctx, fastest.date)}` : around(fastest.date)}.`)
   } else {
     // Once the fastest has passed, when it happened; and the other way's fastest is the one to
     // come (John, 28 October). A season's fastest always falls in the same calendar year as the
     // rest of that season to date (March for increasing, September for reducing), so "this year".
-    out.push(`The most it ${growing ? 'increases' : 'reduces'} is ${rate(fastest.change)} a day, which happened this year around ${dayIn(ctx, fastest.date)}.`)
+    out.push(`The most it ${growing ? 'increases' : 'reduces'} is ${rate(fastest.change)} a day, which happened ${/^around /.test(around(fastest.date)) ? 'this year ' : ''}${around(fastest.date)}.`)
     const nextStart = addDays(end, 1)
     let nextEnd = nextStart
     while (!sameWay(addDays(nextEnd, 1))) nextEnd = addDays(nextEnd, 1)
     const next = fastestIn(nextStart, nextEnd, change)
-    out.push(`It will ${growing ? 'reduce' : 'increase'} fastest around ${dayIn(ctx, next.date)}, by ${rate(next.change)} a day.`)
+    out.push(`It will ${growing ? 'reduce' : 'increase'} fastest ${around(next.date)}, by ${rate(next.change)} a day.`)
   }
   return out
 }

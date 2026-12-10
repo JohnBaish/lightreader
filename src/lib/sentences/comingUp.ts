@@ -13,13 +13,13 @@
 //   day's sunset.
 
 import { Seasons } from 'astronomy-engine'
-import { clock, duration } from '../format.ts'
+import { clock, duration, longDate } from '../format.ts'
 import { daylight, type DayFigures } from '../sun.ts'
 import { addMonths } from '../year.ts'
 import { addDays, ukParts } from '../ukTime.ts'
 import { bestWithTies, clockChanges, clockSeconds, dayOf, daysAhead, daysBetween, offsetOn, runAround, shown, type SkyContext } from './context.ts'
 import { numberWord } from '../words.ts'
-import { dayIn, inDays, daysIn, onDay } from './words.ts'
+import { dayIn, inDays, daysIn, isNamedDay, NOW, onDay } from './words.ts'
 
 export const CLOCK_CHANGE_NOTICE_DAYS = 70
 /** A threshold lasting longer than this (about eight months) is hardly news: "after 05:00
@@ -166,7 +166,8 @@ function turningPoints(ctx: SkyContext, ahead: DayFigures[], windowLength: numbe
         const v = sign * t.key(b)
         if (!(v < sign * t.key(a) && v <= sign * t.key(c))) continue
         const text = turnText(ctx, t, low, list, i)
-        if (text) items.push({ date: b.date, text })
+        // A period we're in now goes first (John, December 10th).
+        if (text) items.push({ date: text.startsWith(NOW) ? '' : b.date, text })
       }
     }
   }
@@ -185,7 +186,7 @@ function turnText(ctx: SkyContext, t: Turn, low: boolean, list: DayFigures[], i:
     if (n < 0) return null
     const diff = daylight(day) - daylight(dayOf(ctx, ctx.today))
     const than = Math.abs(diff) < 60_000 ? 'much the same as today' : `${duration(diff)} ${diff > 0 ? 'more' : 'less'} than today`
-    if (n === 0) return `${label}: today, with ${duration(daylight(day))} of daylight.`
+    if (n === 0) return `${NOW}${label}: today, with ${duration(daylight(day))} of daylight.`
     if (n === 1) return `${label}: tomorrow, with ${duration(daylight(day))} of daylight, ${than}.`
     return `${label}: ${dayIn(ctx, day.date)}, ${numberWord(n)} days from now, with ${duration(daylight(day))} of daylight, ${than}.`
   }
@@ -200,17 +201,33 @@ function turnText(ctx: SkyContext, t: Turn, low: boolean, list: DayFigures[], i:
   const ties = bestWithTies(near, (d) => (low ? 1 : -1) * t.key(d))
   const very = low ? 'very earliest' : 'very latest'
   const head = `${label}: ${clock(at(day))}`
-  if (first.date === last.date) return `${head}, ${onDay(ctx, day.date)}.`
+  // A period we're in now (John, December 10th): a "Now" tag first, "since … and until …"
+  // instead of "from … to …", and no "Within that period".
+  const current = first.date <= ctx.today
+  const tag = current ? NOW : ''
+  if (first.date === last.date) return `${tag}${head}, ${onDay(ctx, day.date)}.`
   const [a, b] = daysIn(ctx, first.date, last.date)
-  const run = `${head}, every day from ${a} to ${b}.`
+  const run = !current
+    ? `${head}, every day from ${a} to ${b}.`
+    : first.date === ctx.today
+      ? `${tag}${head}, every day from today until ${b}.`
+      : last.date === ctx.today
+        ? `${tag}${head}, every day since ${a}, ending today.`
+        : `${tag}${head}, every day since ${a} and until ${b}.`
+  const within = current ? 'The' : 'Within that period, the'
   // "are" while any of the very days is today or still to come; "were" once they've all gone.
   const gone = ties.every((d) => d.date < ctx.today)
   if (ties.length > 1) {
-    const names = ties.map((d) => dayIn(ctx, d.date))
-    const on = ['today', 'tomorrow'].includes(names[0]) ? '' : 'on '
-    return `${run} Within that period, the ${very} ${gone ? 'were' : 'are'} ${on}${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, a fraction of a second apart.`
+    // "Saturday and Sunday", not "Saturday and yesterday": with a weekday among them, yesterday
+    // is named by its weekday too.
+    let names = ties.map((d) => dayIn(ctx, d.date))
+    if (names.some((n) => /^[A-Z][a-z]+day$/.test(n))) {
+      names = names.map((n, k) => n === 'yesterday' ? longDate(ties[k].date, false).split(' ')[0] : n)
+    }
+    const on = isNamedDay(names[0]) ? '' : 'on '
+    return `${run} ${within} ${very} ${gone ? 'were' : 'are'} ${on}${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, a fraction of a second apart.`
   }
-  return `${run} Within that period, the ${very} ${gone ? 'was' : 'is'} ${onDay(ctx, ties[0].date)}.`
+  return `${run} ${within} ${very} ${gone ? 'was' : 'is'} ${onDay(ctx, ties[0].date)}.`
 }
 
 /** "Clocks go forward in nine days, on Sunday March 28th: sunset jumps from 18:28 to 19:30."

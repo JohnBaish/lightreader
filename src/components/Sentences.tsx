@@ -6,12 +6,14 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { BAND_LABEL } from '../lib/bands.ts'
 import { arrange, type Arrangement } from '../lib/layout.ts'
 import type { Group } from '../lib/sentences/index.ts'
-import { sentenceParts } from '../lib/sentences/words.ts'
+import { nowPart, sentenceParts } from '../lib/sentences/words.ts'
 
 export function Sentence({ text }: { text: string }) {
+  const { now, rest } = nowPart(text)
   return (
     <>
-      {sentenceParts(text).map((p, i) => 'text' in p ? p.text : <span key={i} className={`band-tag band-${p.band}`}>{BAND_LABEL[p.band]}</span>)}
+      {now && <><span className="now-tag">Now</span>{' '}</>}
+      {sentenceParts(rest).map((p, i) => 'text' in p ? p.text : <span key={i} className={`band-tag band-${p.band}`}>{BAND_LABEL[p.band]}</span>)}
     </>
   )
 }

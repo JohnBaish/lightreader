@@ -1473,7 +1473,8 @@ the button now draws the table first (`printing` in `Year.tsx`), giving one page
 marked), the share words, no errors, no sideways scroll; Safari mode and computer still "Print this month"; test prints
 at 390, 375 and 1200px one A4 page each. **Couldn't check:** a real iPhone (the share sheet offering Print for a
 picture; Safari's own print). **For later (John):** similar buttons in the other sites may also do nothing from a Home
-Screen icon.
+Screen icon. The other sites were fixed the same way the same day (see clockwheel's and flowcharter's notes). Then
+the branch was deleted with "Delete merged branches" (trial run first, then the real run); `main` is the only branch.
 
 ### 2026-12-10 — "today" and "tomorrow" in place of dates: mock-ups for John (branch `claude/cool-archimedes-iwmu11`, not merged)
 
@@ -1509,4 +1510,3 @@ December 13th to January 17th). Today's card gains "Now The sun sets before 16:0
 later: December 26th". Checks 14 + 18 + 15, lint, build; Chromium as an iPhone 13 and at 1200px, December 10th and 13th:
 no errors, no sideways scroll, sentences in about a second as before. **Live** at John's word.
 
-Then the branch was deleted with "Delete merged branches" (trial run first, then the real run); `main` is the only branch.

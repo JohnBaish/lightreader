@@ -1508,3 +1508,5 @@ day by day for RG4: Now hour lines only for the winter runs (before 16:00, Novem
 December 13th to January 17th). Today's card gains "Now The sun sets before 16:00 …" in place of "First sunset at 16:00 or
 later: December 26th". Checks 14 + 18 + 15, lint, build; Chromium as an iPhone 13 and at 1200px, December 10th and 13th:
 no errors, no sideways scroll, sentences in about a second as before. **Live** at John's word.
+
+Then the branch was deleted with "Delete merged branches" (trial run first, then the real run); `main` is the only branch.

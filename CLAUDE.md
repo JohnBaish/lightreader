@@ -1458,7 +1458,7 @@ Pictures `design/previews/opening-text-2026-11-23/`.
 **Live (2026-11-23):** John: "No changes. Let's publish it." `main` fast-forwarded to the branch, wording exactly as drafted.
 For John: in Search Console, URL Inspection of `https://lightreader.baish.net/`, then Request indexing.
 
-### December 17th 2026: "Share this month" in the Home Screen version; phone prints without blank pages (branch `claude/charming-carson-oz9z09`, not merged; Claude Code)
+### December 17th 2026: "Share this month" in the Home Screen version; phone prints without blank pages (branch `claude/charming-carson-oz9z09`, merged and live the same day; Claude Code)
 
 **John:** "Print this month" did nothing at all in the Home Screen version (a Home Screen app has no printing). He chose
 option A: there, the button becomes "Share this month", a picture of the month for the share sheet, with the chosen day

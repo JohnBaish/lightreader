@@ -2,6 +2,7 @@
 // tables (option B), folded to a row of month buttons until one is chosen.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { clockNote, compareDate } from '../lib/compare.ts'
 import type { District } from '../lib/postcode.ts'
 import { dayFigures } from '../lib/sun.ts'
@@ -13,7 +14,7 @@ import { addDays } from '../lib/ukTime.ts'
 import { Legend } from './SkyRibbon.tsx'
 import { PaceCard } from './Pace.tsx'
 import { ShareButton } from './ShareButton.tsx'
-import { deliver, imageName, shareWords, yearImage } from '../lib/shareImage.ts'
+import { deliver, imageName, isHomeScreenApp, monthImage, shareWords, yearImage } from '../lib/shareImage.ts'
 import { useTapAway } from '../lib/tapAway.ts'
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -209,6 +210,7 @@ export function YearCards({ v, narrow, place, d }: { v: YearView | null; narrow:
   // Bumped by "See all of …", so it scrolls to the day even when that month is already open
   // (the fresh look, 5.2).
   const [seeAllCount, setSeeAllCount] = useState(0)
+  const [printing, setPrinting] = useState(false)
   // A day chosen on the year ribbon goes again (back to today) with a click or tap anywhere outside its card (John,
   // November 9th 2026). Before the early return, as it's a hook.
   const yearCard = useRef<HTMLElement>(null)
@@ -246,12 +248,16 @@ export function YearCards({ v, narrow, place, d }: { v: YearView | null; narrow:
     setHighlight(null)
     setOpen(m)
   }
+  // The table, not the phone's cards, is drawn before printing starts, so the page isn't swapped from one to the other
+  // part-way through (which left two blank pages after the month in a test print at phone width, December 17th 2026).
   const print = () => {
+    flushSync(() => setPrinting(true))
     document.body.dataset.printMonth = ''
-    const done = () => { delete document.body.dataset.printMonth; window.removeEventListener('afterprint', done) }
+    const done = () => { delete document.body.dataset.printMonth; setPrinting(false); window.removeEventListener('afterprint', done) }
     window.addEventListener('afterprint', done)
     window.print()
   }
+  const homeScreen = isHomeScreenApp()
   const years = [...new Set(v.months.map((m) => m.month.slice(0, 4)))]
   const fromLabel = `${monthName(v.from)} ${v.from.slice(0, 4)} to ${monthName(v.to)} ${v.to.slice(0, 4)}`
 
@@ -322,9 +328,23 @@ export function YearCards({ v, narrow, place, d }: { v: YearView | null; narrow:
         </div>
         {month && (
           <>
-            <MonthTable m={month} today={v.today} highlight={highlight} narrow={narrow} />
+            <MonthTable m={month} today={v.today} highlight={highlight} narrow={narrow && !printing} />
             <div className="days-actions" data-noprint>
-              <button type="button" className="btn btn-secondary btn-small" onClick={print}>Print this month</button>
+              {/* The Home Screen version can't print, so it shares the month as a picture instead; the share sheet can
+                  print or save it (John, December 17th 2026). */}
+              {homeScreen ? (
+                <ShareButton what="this month" make={() => {
+                  const label = `${monthName(month.month)} ${month.month.slice(0, 4)}`
+                  const marked = highlight && highlight !== v.today && highlight.startsWith(month.month) ? highlight : null
+                  return deliver(
+                    monthImage(month, place, label, v.today, marked),
+                    imageName(`month-${month.month}`, Date.parse(`${v.today}T12:00:00Z`)),
+                    shareWords('Day by day', `Day by day in ${place}, ${label}${marked ? `, with ${monthDay(marked)} marked` : ''}, from Lightreader.`, d.code),
+                  )
+                }} />
+              ) : (
+                <button type="button" className="btn btn-secondary btn-small" onClick={print}>Print this month</button>
+              )}
               <button type="button" className="btn btn-secondary btn-small" onClick={() => choose(null)}>Close</button>
             </div>
           </>

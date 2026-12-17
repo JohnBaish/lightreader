@@ -270,6 +270,92 @@ export function paceImage(p: Pace, place: string, span: string): HTMLCanvasEleme
   }, false)
 }
 
+/** "Day by day": one month's table, as on a computer (the six times grouped, each group tinted in its light), today's row
+ *  tinted with its tag, and the day chosen with "See all of …" marked by a bar (John, December 17th 2026). Made for the
+ *  Home Screen version, which has no printing; the share sheet can print or save it. */
+export function monthImage(m: YearView['months'][number], place: string, monthLabel: string, today: string, chosen: string | null): HTMLCanvasElement {
+  const marks = new Map(m.clockMarks.map((c) => [c.date, c.text]))
+  const rowH = 30, headH = 64
+  const lines = m.rows.length + marks.size
+  const bodyH = headH + lines * rowH + 4
+  const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+  const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`
+  return frame('Day by day', [place, monthLabel], bodyH, (ctx, top) => {
+    const L = PAD, R = W - PAD
+    const dateW = (R - L) * 0.16
+    const colW = (R - L - dateW) / 6
+    const cx = (c: number) => L + dateW + c * colW
+    // Each column's tint, as on the page: half-light, half-light, very dark, daylight.
+    const tints: [number, number, string, number][] = [[0, 2, C.band['half-light'], 0.16], [2, 2, C.band['half-light'], 0.16], [4, 1, C.band['very-dark'], 0.14], [5, 1, C.band.daylight, 0.24]]
+    const bodyTop = top + headH
+    for (const [c, span, colour, a] of tints) {
+      ctx.globalAlpha = a; ctx.fillStyle = colour
+      ctx.fillRect(cx(c) + 3, top, span * colW - 6, bodyH - 4)
+      ctx.globalAlpha = 1
+    }
+    // Headings.
+    ctx.fillStyle = C.muted; ctx.font = `600 12px ${FIG}`; ctx.textAlign = 'center'
+    const head = (t: string, x: number, y: number) => ctx.fillText(t.toUpperCase().split('').join(String.fromCharCode(8202)), x, y)
+    head('Getting light', cx(1), top + 20)
+    head('Getting dark', cx(3), top + 20)
+    ctx.strokeStyle = 'rgba(32,30,29,0.3)'; ctx.lineWidth = 1
+    for (const c of [0, 2]) { ctx.beginPath(); ctx.moveTo(cx(c) + 10, top + 29); ctx.lineTo(cx(c) + 2 * colW - 10, top + 29); ctx.stroke() }
+    ;['Starts', 'Sunrise', 'Sunset', 'Dark'].forEach((t, i) => head(t, cx(i) + colW / 2, top + 52))
+    head('Very dark', cx(4) + colW / 2, top + 52)
+    head('Daylight', cx(5) + colW / 2, top + 52)
+    ctx.textAlign = 'left'; head('Date', L + 10, top + 52)
+    ctx.strokeStyle = C.edge
+    ctx.beginPath(); ctx.moveTo(L, bodyTop - 4); ctx.lineTo(R, bodyTop - 4); ctx.stroke()
+    // The rows.
+    let y = bodyTop
+    for (const r of m.rows) {
+      const mark = marks.get(r.date)
+      if (mark) {
+        ctx.fillStyle = C.bg; ctx.fillRect(L, y, R - L, rowH)
+        ctx.fillStyle = C.accent800; ctx.font = `600 14px ${FIG}`; ctx.textAlign = 'left'
+        ctx.fillText(mark, L + 10, y + 20)
+        y += rowH
+      }
+      const isToday = r.date === today, isChosen = r.date === chosen
+      if (isToday) {
+        ctx.globalAlpha = 0.18; ctx.fillStyle = C.accent; ctx.fillRect(L, y, R - L, rowH); ctx.globalAlpha = 1
+        ctx.fillStyle = C.accent800; ctx.fillRect(L, y, 4, rowH)
+      } else if (isChosen) {
+        ctx.globalAlpha = 0.08; ctx.fillStyle = C.text; ctx.fillRect(L, y, R - L, rowH); ctx.globalAlpha = 1
+        ctx.fillStyle = C.text; ctx.fillRect(L, y, 4, rowH)
+      }
+      const d = new Date(`${r.date}T12:00:00Z`)
+      const label = `${WEEK[d.getUTCDay()]} ${ord(d.getUTCDate())}`
+      ctx.textAlign = 'left'; ctx.fillStyle = C.text; ctx.font = `${isToday || isChosen ? 600 : 400} 15px ${FIG}`
+      ctx.fillText(label, L + 12, y + 20)
+      if (isToday) {
+        const tx = L + 12 + ctx.measureText(label).width + 8
+        ctx.font = `600 10px ${FIG}`
+        const tw = ctx.measureText('TODAY').width + 12
+        ctx.fillStyle = C.bg; ctx.beginPath(); ctx.roundRect(tx, y + 8, tw, 15, 7.5); ctx.fill()
+        ctx.fillStyle = C.text; ctx.fillText('TODAY', tx + 6, y + 19)
+      }
+      ctx.textAlign = 'center'
+      ;[r.civilDawn, r.sunrise, r.sunset, r.civilDusk, r.nauticalDusk].forEach((t, i) => {
+        ctx.fillStyle = t ? C.text : C.muted
+        ctx.font = t ? `15px ${FIG}` : `italic 14px ${FIG}`
+        ctx.fillText(t ?? 'never', cx(i) + colW / 2, y + 20)
+      })
+      ctx.fillStyle = C.text; ctx.font = `15px ${FIG}`
+      ctx.fillText(r.daylight.replace(/\u00a0/g, ' '), cx(5) + colW / 2, y + 20)
+      ctx.strokeStyle = 'rgba(32,30,29,0.08)'
+      ctx.beginPath(); ctx.moveTo(L, y + rowH); ctx.lineTo(R, y + rowH); ctx.stroke()
+      y += rowH
+    }
+  }, false)
+}
+
+/** The Home Screen version (an icon added with "Add to Home Screen"), which runs without a browser around it, so has
+ *  no printing. */
+export const isHomeScreenApp = () =>
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) ||
+  (navigator as Navigator & { standalone?: boolean }).standalone === true
+
 export type Delivered = 'shared' | 'copied' | 'saved' | 'cancelled'
 const touch = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 /** The share button's own word: "Share" on a touch screen (the phone's share sheet), "Copy" on a computer. */

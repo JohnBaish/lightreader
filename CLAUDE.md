@@ -1458,6 +1458,23 @@ Pictures `design/previews/opening-text-2026-11-23/`.
 **Live (2026-11-23):** John: "No changes. Let's publish it." `main` fast-forwarded to the branch, wording exactly as drafted.
 For John: in Search Console, URL Inspection of `https://lightreader.baish.net/`, then Request indexing.
 
+### December 17th 2026: "Share this month" in the Home Screen version; phone prints without blank pages (branch `claude/charming-carson-oz9z09`, not merged; Claude Code)
+
+**John:** "Print this month" did nothing at all in the Home Screen version (a Home Screen app has no printing). He chose
+option A: there, the button becomes "Share this month", a picture of the month for the share sheet, with the chosen day
+marked. **What:** `isHomeScreenApp()` (`display-mode: standalone`, or Safari's `navigator.standalone`) and `monthImage()`
+in `src/lib/shareImage.ts`: the computer's table in the light colours (groups tinted, today's row tinted with its tag,
+the day chosen with "See all of …" with a dark bar), heading "Day by day", the place and month, the credit line. Words
+(drafts): "Day by day in Caversham (RG4), December 2026, from Lightreader." (", with December 22nd marked" for a chosen
+day), title "Lightreader: Day by day". Safari and computers keep "Print this month". **Also:** a test print at phone
+width gave the table then two blank pages (the page swapped from the cards to the table part-way through printing);
+the button now draws the table first (`printing` in `Year.tsx`), giving one page. **Verified:** tsc, lint, checks
+(14 + 18 + 15), build; Chromium with the Home Screen mode faked: the button, the picture (today, and December 22nd
+marked), the share words, no errors, no sideways scroll; Safari mode and computer still "Print this month"; test prints
+at 390, 375 and 1200px one A4 page each. **Couldn't check:** a real iPhone (the share sheet offering Print for a
+picture; Safari's own print). **For later (John):** similar buttons in the other sites may also do nothing from a Home
+Screen icon.
+
 ### 2026-12-10 — "today" and "tomorrow" in place of dates: mock-ups for John (branch `claude/cool-archimedes-iwmu11`, not merged)
 
 **John** asked which dates turn into "today" and so on as the days pass. Few did: runs started "from December 10th" on

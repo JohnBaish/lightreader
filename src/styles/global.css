@@ -223,7 +223,7 @@ body { margin: 0; background: var(--color-bg); }
 .chip-button.is-open { background: var(--color-accent-700); border-color: var(--color-accent-700); color: #fff; }
 .days-nav { display: flex; align-items: center; gap: var(--space-2); }
 .days-month { font-family: var(--font-heading); font-size: 18px; min-width: 9.5em; text-align: center; }
-.days-actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
+.days-actions { display: flex; gap: var(--space-2); justify-content: flex-end; align-items: center; }
 .day-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
 .day-table .col-date { width: 16%; }
 .day-table th { vertical-align: bottom; }

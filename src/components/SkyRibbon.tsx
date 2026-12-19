@@ -110,7 +110,7 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
     return placed
   }
   let need = 0
-  if (['stretch', 'hatch', 'dashed', 'pointer'].includes(mock)) {
+  if (['stretch', 'hatch', 'dashed', 'pointer', 'stretchline', 'stretchfade'].includes(mock)) {
     // Only when a label would sit nearer another dash than its own; then stretch the
     // stage we're in now just enough for the first change's label to sit level with it.
     const at0 = r.ticks.map((t) => yAt(layout(0), t.at))
@@ -162,6 +162,11 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
             <polyline fill="none" points={`0,${shift} 4,${shift} 12,${LINE_PX / 2}`} />
           </svg>
         )}
+        {(mock === 'stretchline' || mock === 'stretchfade') && stretch > 0 && (
+          <svg className="ribbon-vlead" style={{ top: 0, height: stretch + 1 }}>
+            <polyline fill="none" points={`0,${stretch} 4,${stretch} 12,${LINE_PX / 2}`} />
+          </svg>
+        )}
         <div className="ribbon-vstrip" style={{ top: shift }}>
           {placed.map((p, i) => long(p.s) ? (
             <button key={i} type="button" className={`band-${p.s.band}${p.folded ? ' folded' : ''}`} style={{ top: p.top, height: p.h }}
@@ -169,6 +174,7 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
           ) : (
             <div key={i} className={`band-${p.s.band}`} style={{ top: p.top, height: p.h }} />
           ))}
+          {mock === 'stretchfade' && stretch > 0 && <div className="ribbon-past" style={{ top: 0, height: stretch }} />}
           {mock === 'hatch' && stretch > 0 && <div className="ribbon-hatch" style={{ top: 0, height: stretch }} />}
           {mock === 'dashed' && stretch > 0 && <div className="ribbon-dashed" style={{ top: 0, height: placed[0].h }} />}
         </div>

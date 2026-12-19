@@ -76,6 +76,9 @@ script `shot.cjs`. Checked: tsc, lint, build; no errors, no sideways scroll. Wai
 times (`round2/`, each picture: now, pointer, hatch, dashed): `?ribbon=pointer` (his idea) keeps the strip to scale but starts it
 lower, with one angled line from its top up to "Now"; `?ribbon=hatch` stretches as before with the added part hatched;
 `?ribbon=dashed` outlines the stretched block. Checked as before.
+**Round 3 (same day), John:** the first stretched version plus one angled line from "Now" down to where now really falls
+in the stretched block (`?ribbon=stretchline`), and a variant with the part above now faded (`?ribbon=stretchfade`).
+`round3/`, each picture: now, stretched, stretched with line, with line and fade. Checked as before.
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

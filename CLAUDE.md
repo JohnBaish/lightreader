@@ -99,6 +99,13 @@ centred on its dashes, some labels above their dash and some below, lines only w
 little more room above "now" to centre too). `round4/`, each picture: now, lines, centre; March 20th at 17:30 and March 21st at 03:45,
 December 19th at 06:34, June 21st at 21:05, light and dark, 390px with touch. Checks 14 + 18 + 15, tsc, lint, build; no
 errors, no sideways scroll. Waiting for John's choice.
+**Option B built and live (same day), John:** "go with option B … merge straight to Main". Mock-up switch removed; the phone ribbon
+always uses `centreLabels()` (replacing `spreadLabels`, now gone): each crowded run of labels centred on its dashes, "Now" keeping
+the first line; when the top is stretched, a little more room above now so the first run can centre; an angled line only for a
+label still more than half a line from its dash. Computer unchanged. **Verified:** tsc, lint, checks (14 + 18 + 15; `centreLabels`
+cases in place of `spreadLabels`), build; Chromium at 390px with touch, light and dark, March 20th 2027 17:30, March 21st 03:45,
+December 19th 06:34, 10:00 and 12:00, June 21st 2027 21:05: every label level with its dash, no errors, no sideways scroll; at 1200px
+the computer ribbon as before. Pictures `final-b/`. **Couldn't check:** a real phone over time. Merged to `main`.
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

@@ -6,7 +6,7 @@
 import { BANDS, BAND_LABEL } from '../lib/bands.ts'
 import { clock, duration } from '../lib/format.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { along, FOLD_LONGER_THAN, nowLight, centreLabels, openingStretch, placeLabels, spreadLabels, type Ribbon } from '../lib/ribbon.ts'
+import { along, FOLD_LONGER_THAN, nowLight, centreLabels, openingStretch, placeLabels, type Ribbon } from '../lib/ribbon.ts'
 import { ukParts } from '../lib/ukTime.ts'
 
 /** The key, in two groups that each stay together, so when it wraps on a phone "Very dark"
@@ -119,11 +119,11 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
   // "now", so the labels sit level with their dashes; everything from now on stays to
   // scale, and one angled line joins the "Now" words to where now really is (John,
   // December 19th).
-  const mockMode = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('ribbon') ?? ''
+  // When it is stretched, a little more room may be needed for the first run of labels to
+  // centre on its dashes without riding up into "Now".
   const at0 = r.ticks.map((t) => yAt(layout(0), t.at))
   let extra = openingStretch(at0, LINE_PX)
-  // MOCK-UP (centre): enough room above "now" for the opening run to centre on its dashes.
-  if (mockMode === 'centre' && extra > 0) {
+  if (extra > 0) {
     const longEnd = r.segments.findIndex(long)
     const anchors = longEnd >= 0 ? at0.filter((a) => a < yAt(layout(0), r.segments[longEnd].from) + 1) : at0
     while (extra < 200 && centreLabels(anchors.map((a) => a + extra), LINE_PX)[0] < LINE_PX) extra++
@@ -146,14 +146,10 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
       ...placed.filter((p) => long(p.s)).map((p) => ({ at: p.top + p.h / 2, fold: `${BAND_LABEL['true-night']}${p.s.from.getTime() === r.from.getTime() ? '' : `, ${duration(ms(p.s))}`} ${open ? '(tap to fold)' : '(folded: tap to extend)'}` })),
     ].sort((a, b) => a.at - b.at),
   ]
-  // MOCK-UP ONLY (John, December 19th): ?ribbon=lines keeps the labels where they are and
-  // joins any that have drifted more than half a line to its dash with an angled line;
-  // ?ribbon=centre also centres each crowded run of labels on its dashes, so some sit
-  // above their dash and some below.
-  const mock = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('ribbon') ?? ''
-  const tops = mock === 'centre'
-    ? [0, ...centreLabels(entries.slice(1).map((e) => e.at), LINE_PX, LINE_PX)]
-    : spreadLabels(entries.map((e) => e.at), LINE_PX)
+  // Each crowded run of labels is centred on its dashes, so some sit a little above their
+  // dash and some a little below, and none drifts onto the wrong one (John chose option B,
+  // December 19th). "Now" keeps the first line.
+  const tops = [0, ...centreLabels(entries.slice(1).map((e) => e.at), LINE_PX, LINE_PX)]
   const labels = entries.map((e, i) => ({ ...e, top: tops[i] }))
 
   return (
@@ -176,7 +172,9 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
           <div key={i} className="ribbon-vlabel ribbon-vnow" style={{ top: l.top }}>Now {clock(r.from)} <span>{nowLight(r).band}{nowLight(r).left && ` (${nowLight(r).left})`}</span></div>
         ) : l.tick ? (
           <div key={i}>
-            {(mock === 'lines' || mock === 'centre') && Math.abs(l.top + LINE_PX / 2 - l.at) > LINE_PX / 2 ? (() => {
+            {/* A label still more than half a line from its dash (squeezed under "Now")
+                is joined to it by an angled line. */}
+            {Math.abs(l.top + LINE_PX / 2 - l.at) > LINE_PX / 2 ? (() => {
               const mid = l.top + LINE_PX / 2
               const h = Math.abs(mid - l.at)
               return (

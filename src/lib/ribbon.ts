@@ -80,14 +80,6 @@ export const along = (r: Ribbon, at: Date) => (at.getTime() - r.from.getTime()) 
 /** True night longer than this is folded on a phone (SPEC §5). */
 export const FOLD_LONGER_THAN = 3 * HOUR
 
-/** Label tops for points at `anchors` (in order), each centred on its point where it can
- *  be, but at least `gap` below the one before, so none overlap. */
-export function spreadLabels(anchors: number[], gap: number): number[] {
-  const tops: number[] = []
-  for (const a of anchors) tops.push(Math.max(a - gap / 2, tops.length ? tops[tops.length - 1] + gap : -Infinity))
-  return tops
-}
-
 /** On a phone, how much taller to draw the stage we're in now, so the labels below "Now"
  *  sit level with their dashes. `anchors` are the changes' dashes, in pixels from the top,
  *  with "Now" taking the first line. Nothing unless the first change's label would
@@ -100,8 +92,10 @@ export function openingStretch(anchors: number[], gap: number): number {
   return anchors.length && anchors[0] < gap ? gap * 1.5 - anchors[0] : 0
 }
 
-/** Like spreadLabels, but each crowded run of labels is centred on its dashes, so some
- *  sit above their dash and some below; no label's top above `min`. MOCK-UP (December 19th). */
+/** On a phone, where each label goes down the strip: `anchors` are their dashes, in pixels
+ *  from the top. Labels are at least one line (`gap`) apart; each crowded run is centred on
+ *  its dashes, so some sit above their dash and some below, and no label's top is above
+ *  `min` (John, December 19th). */
 export function centreLabels(anchors: number[], gap: number, min = -Infinity): number[] {
   const runs: { i: number; n: number; top: number }[] = []
   anchors.forEach((a, i) => {

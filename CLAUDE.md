@@ -79,6 +79,17 @@ lower, with one angled line from its top up to "Now"; `?ribbon=hatch` stretches 
 **Round 3 (same day), John:** the first stretched version plus one angled line from "Now" down to where now really falls
 in the stretched block (`?ribbon=stretchline`), and a variant with the part above now faded (`?ribbon=stretchfade`).
 `round3/`, each picture: now, stretched, stretched with line, with line and fade. Checked as before.
+**Built and live (same day), John:** the third (stretched with the line), not the fade, which looked like a different stage of
+light. Mock-up switch removed. `openingStretch()` in `ribbon.ts`: when the first change's dash is less than a line (21px)
+below the top, the stage we're in is drawn taller by enough for its label to sit level with it (room added above "now",
+the rest to scale); `SkyRibbon.tsx` draws the angled line (`.ribbon-vlead`) from the "Now" words down to where now is.
+A first draft also stretched when labels drifted further down (stages shorter than a line, e.g. March evenings), which
+a stretch at the top can't fix; narrowed to the first change only. Midday ("12:01 Sun highest" a minute after "Now")
+is covered too. Computer unchanged. **Verified:** tsc, lint, checks (14 + 18 + 15, new cases for `openingStretch`),
+build; Chromium at 390px with touch, light and dark, December 19th at 05:50, 06:34, 10:00, 12:00 and 15:40, June 21st
+2027 at 21:05 and March 20th 2027 at 17:30: the line only where wanted, the first four labels level with their dashes
+(summer within 5px; March's later labels drift as before), the fold opening and closing; at 1200px no line; no errors,
+no sideways scroll. Pictures `final/`. **Couldn't check:** a real phone over time (John will, live).
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

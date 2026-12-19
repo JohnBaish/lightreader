@@ -6,7 +6,7 @@
 import { BANDS, BAND_LABEL } from '../lib/bands.ts'
 import { clock, duration } from '../lib/format.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { along, FOLD_LONGER_THAN, nowLight, placeLabels, spreadLabels, type Ribbon } from '../lib/ribbon.ts'
+import { along, FOLD_LONGER_THAN, nowLight, openingStretch, placeLabels, spreadLabels, type Ribbon } from '../lib/ribbon.ts'
 import { ukParts } from '../lib/ukTime.ts'
 
 /** The key, in two groups that each stay together, so when it wraps on a phone "Very dark"
@@ -97,44 +97,31 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
   const foldCount = r.segments.filter(long).length
   const perMs = (total - foldCount * FOLD_PX) / unfoldedMs
 
-  // Each segment's top and height in pixels, and where any moment falls.
-  // MOCK-UP ONLY (?ribbon=stretch or ?ribbon=lines): two ways to keep the opening labels
-  // level with their dashes when the next change is soon (John, December 19th).
-  const mock = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('ribbon') ?? ''
-  const layout = (stretch: number) => {
-    const placed: { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean }[] = []
+  // Each segment's top and height in pixels, and where any moment falls. `extra` is room
+  // added above "now" in the stage we're in (below).
+  type Placed = { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean; extra: number }
+  const layout = (extra: number) => {
+    const placed: Placed[] = []
     for (const s of r.segments) {
       const prev = placed[placed.length - 1]
-      placed.push({ s, top: prev ? prev.top + prev.h : 0, h: (folded(s) ? FOLD_PX : ms(s) * perMs) + (prev ? 0 : stretch), folded: folded(s) })
+      const e = prev ? 0 : extra
+      placed.push({ s, top: prev ? prev.top + prev.h : 0, h: (folded(s) ? FOLD_PX : ms(s) * perMs) + e, folded: folded(s), extra: e })
     }
     return placed
   }
-  let need = 0
-  if (['stretch', 'hatch', 'dashed', 'pointer', 'stretchline', 'stretchfade'].includes(mock)) {
-    // Only when a label would sit nearer another dash than its own; then stretch the
-    // stage we're in now just enough for the first change's label to sit level with it.
-    const at0 = r.ticks.map((t) => yAt(layout(0), t.at))
-    const tops0 = spreadLabels([LINE_PX / 2, ...at0], LINE_PX).slice(1)
-    const wrong = at0.some((a, i) => {
-      const mid = tops0[i] + LINE_PX / 2
-      return at0.some((b, j) => j !== i && Math.abs(mid - b) < Math.abs(mid - a))
-    })
-    if (wrong && at0.length) need = Math.max(0, LINE_PX * 1.5 - at0[0])
-  }
-  // pointer: the strip, still to scale, starts lower, with one angled line from its top
-  // up to "Now". The others stretch the stage we're in now (hatch: the added part hatched;
-  // dashed: the stretched block outlined).
-  const shift = mock === 'pointer' ? need : 0
-  const stretch = mock === 'pointer' ? 0 : need
-  const placed = layout(stretch)
-  const yOf = (at: Date) => yAt(placed, at) + shift
-  function yAt(placed: { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean }[], at: Date) {
+  const yAt = (placed: Placed[], at: Date) => {
     const p = placed.find((p) => at >= p.s.from && at <= p.s.to)!
-    if (p.folded) return p.top + (at.getTime() === p.s.from.getTime() ? 0 : p.h)
-    // In the stretched first stage, moments are spread over its whole (taller) height.
-    const k = p.h / Math.max(1, ms(p.s) * perMs)
-    return p.top + (at.getTime() - p.s.from.getTime()) * perMs * (p.top === 0 ? k : 1)
+    if (p.folded) return p.top + (at.getTime() === p.s.from.getTime() ? p.extra : p.h)
+    return p.top + p.extra + (at.getTime() - p.s.from.getTime()) * perMs
   }
+  // When the next change is soon, its label (and those after it) would be pushed down
+  // beside the wrong dash. Then the stage we're in now is drawn taller, with room above
+  // "now", so the labels sit level with their dashes; everything from now on stays to
+  // scale, and one angled line joins the "Now" words to where now really is (John,
+  // December 19th).
+  const extra = openingStretch(r.ticks.map((t) => yAt(layout(0), t.at)), LINE_PX)
+  const placed = layout(extra)
+  const yOf = (at: Date) => yAt(placed, at)
   const today = ukParts(r.from).date
   const day = r.midnight?.day
 
@@ -156,39 +143,25 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
 
   return (
     <div className="ribbon-narrow">
-      <div className="ribbon-column" style={{ height: placed.reduce((a, p) => a + p.h, 0) + shift }}>
-        {shift > 0 && (
-          <svg className="ribbon-vlead" style={{ top: 0, height: shift + 1 }}>
-            <polyline fill="none" points={`0,${shift} 4,${shift} 12,${LINE_PX / 2}`} />
+      <div className="ribbon-column" style={{ height: placed.reduce((a, p) => a + p.h, 0) }}>
+        {extra > 0 && (
+          <svg className="ribbon-vlead" style={{ top: 0, height: extra + 1 }} aria-hidden="true">
+            <polyline fill="none" points={`0,${extra} 4,${extra} 12,${LINE_PX / 2}`} />
           </svg>
         )}
-        {(mock === 'stretchline' || mock === 'stretchfade') && stretch > 0 && (
-          <svg className="ribbon-vlead" style={{ top: 0, height: stretch + 1 }}>
-            <polyline fill="none" points={`0,${stretch} 4,${stretch} 12,${LINE_PX / 2}`} />
-          </svg>
-        )}
-        <div className="ribbon-vstrip" style={{ top: shift }}>
+        <div className="ribbon-vstrip">
           {placed.map((p, i) => long(p.s) ? (
             <button key={i} type="button" className={`band-${p.s.band}${p.folded ? ' folded' : ''}`} style={{ top: p.top, height: p.h }}
               aria-expanded={open} aria-label={open ? 'Fold true night' : 'Open true night out to scale'} onClick={() => setOpen(!open)} />
           ) : (
             <div key={i} className={`band-${p.s.band}`} style={{ top: p.top, height: p.h }} />
           ))}
-          {mock === 'stretchfade' && stretch > 0 && <div className="ribbon-past" style={{ top: 0, height: stretch }} />}
-          {mock === 'hatch' && stretch > 0 && <div className="ribbon-hatch" style={{ top: 0, height: stretch }} />}
-          {mock === 'dashed' && stretch > 0 && <div className="ribbon-dashed" style={{ top: 0, height: placed[0].h }} />}
         </div>
         {labels.map((l, i) => l.now ? (
           <div key={i} className="ribbon-vlabel ribbon-vnow" style={{ top: l.top }}>Now {clock(r.from)} <span>{nowLight(r).band}{nowLight(r).left && ` (${nowLight(r).left})`}</span></div>
         ) : l.tick ? (
           <div key={i}>
-            {mock === 'lines' && Math.abs(l.top + LINE_PX / 2 - l.at) > 2 ? (
-              <svg className="ribbon-vlead" style={{ top: Math.min(l.at, l.top + LINE_PX / 2) - 1, height: Math.abs(l.top + LINE_PX / 2 - l.at) + 2 }}>
-                <polyline fill="none" points={l.at < l.top + LINE_PX / 2
-                  ? `0,1 4,1 12,${Math.abs(l.top + LINE_PX / 2 - l.at) + 1}`
-                  : `0,${Math.abs(l.top + LINE_PX / 2 - l.at) + 1} 4,${Math.abs(l.top + LINE_PX / 2 - l.at) + 1} 12,1`} />
-              </svg>
-            ) : <div className="ribbon-vmark" style={{ top: l.at }} />}
+            <div className="ribbon-vmark" style={{ top: l.at }} />
             <div className="ribbon-vlabel" style={{ top: l.top }}>
               <b className="mono">{day && ukParts(l.tick.at).date !== today ? `${day} ` : ''}{clock(l.tick.at)}</b> {l.tick.label}
             </div>

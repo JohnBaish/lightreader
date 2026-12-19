@@ -10,7 +10,7 @@ import { clockNote, compareDate, comparePlace, readTarget } from '../src/lib/com
 import { headline } from '../src/lib/headline.ts'
 import { lightAtYear, yearChanges } from '../src/lib/lightAtYear.ts'
 import { makeContext } from '../src/lib/sentences/index.ts'
-import { placeLabels, ribbon, spreadLabels, nowLight } from '../src/lib/ribbon.ts'
+import { openingStretch, placeLabels, ribbon, spreadLabels, nowLight } from '../src/lib/ribbon.ts'
 import { dayFigures, daysFigures } from '../src/lib/sun.ts'
 import { dayDetail, yearView } from '../src/lib/yearView.ts'
 import { describeToward, townsBetween } from '../src/lib/towns.ts'
@@ -72,6 +72,15 @@ check('labels: none overlap, and a far-row line never crosses a near-row label',
     }
   }
   assert.deepEqual(spreadLabels([0, 5, 6, 100], 21), [-10.5, 10.5, 31.5, 89.5])
+  // A phone's labels kept level with their dashes: nothing when each is nearest its own
+  // dash; when the next change is close, enough for its label to sit level with it.
+  assert.equal(openingStretch([], 21), 0)
+  assert.equal(openingStretch([40, 90, 140], 21), 0)
+  assert.equal(openingStretch([4, 27, 49], 21), 27.5)
+  assert.equal(openingStretch([31.5, 52.5], 21), 0)
+  assert.equal(openingStretch([0.5, 130], 21), 31)
+  assert.equal(openingStretch([80, 90, 100, 110], 21), 0)
+  assert.equal(openingStretch([25, 43, 61, 79], 21), 0)
 })
 
 check('the postcode box: the first half of anything typed, England only', () => {

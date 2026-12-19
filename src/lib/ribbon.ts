@@ -88,6 +88,18 @@ export function spreadLabels(anchors: number[], gap: number): number[] {
   return tops
 }
 
+/** On a phone, how much taller to draw the stage we're in now, so the labels below "Now"
+ *  sit level with their dashes. `anchors` are the changes' dashes, in pixels from the top,
+ *  with "Now" taking the first line. Nothing unless the first change's label would
+ *  otherwise sit beside the wrong words (John, December 19th); then enough for it to sit
+ *  level with its dash. */
+export function openingStretch(anchors: number[], gap: number): number {
+  // The first change's label is pushed below "Now", beside the wrong words, when its dash
+  // is less than a line from the top. Labels drifting further down, where stages are
+  // shorter than a line, happen anywhere on the strip and a stretch here can't fix them.
+  return anchors.length && anchors[0] < gap ? gap * 1.5 - anchors[0] : 0
+}
+
 /** Where each label goes beside the strip: above or below it, in the near or far row.
  *  `spans` are each label's left and right edges in pixels, and `marks` where each points
  *  to, in order. As in the mock-up the labels alternate above and below; one that would

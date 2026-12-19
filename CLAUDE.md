@@ -62,6 +62,17 @@ Key points:
 
 ## Log
 
+### December 19th 2026: phone ribbon labels kept level with their dashes: mock-ups (branch `claude/sleepy-hamilton-kzv5x7`, not merged; Claude Code)
+
+**John** (from his iPhone at 06:34): with 8 minutes of very dark left, the phone ribbon's labels are pushed down a line
+each (`spreadLabels`), so "06:42 Dark" sits beside the 07:26 dash. It happens whenever the next change is less than about 40
+minutes away. A mock-up switch in `SkyRibbon.tsx`, phone only: `?ribbon=stretch` stretches the stage we're in now
+just enough for the first change's label to sit level with its dash, only when a label would otherwise be nearer
+another dash than its own (John's rule); the rest stays to scale. `?ribbon=lines` keeps the scale and joins each moved label to its
+dash with an angled line (`.ribbon-vlead`). Pictures in `design/previews/ribbon-labels-2026-12-19/` (each picture shows the page as it is now,
+stretched, then with lines, for Caversham at 06:34 and 15:40 on December 19th and 21:05 on June 21st 2027, light and dark, 390px with touch),
+script `shot.cjs`. Checked: tsc, lint, build; no errors, no sideways scroll. Waiting for John's choice; the switch to be removed once he chooses.
+
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 
 **John:** the phone cards' "Half-light 07:05 – 16:39" read as if half-light lasted all day (the two times are when it

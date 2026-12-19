@@ -98,14 +98,37 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
   const perMs = (total - foldCount * FOLD_PX) / unfoldedMs
 
   // Each segment's top and height in pixels, and where any moment falls.
-  const placed: { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean }[] = []
-  for (const s of r.segments) {
-    const prev = placed[placed.length - 1]
-    placed.push({ s, top: prev ? prev.top + prev.h : 0, h: folded(s) ? FOLD_PX : ms(s) * perMs, folded: folded(s) })
+  // MOCK-UP ONLY (?ribbon=stretch or ?ribbon=lines): two ways to keep the opening labels
+  // level with their dashes when the next change is soon (John, December 19th).
+  const mock = typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('ribbon') ?? ''
+  const layout = (stretch: number) => {
+    const placed: { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean }[] = []
+    for (const s of r.segments) {
+      const prev = placed[placed.length - 1]
+      placed.push({ s, top: prev ? prev.top + prev.h : 0, h: (folded(s) ? FOLD_PX : ms(s) * perMs) + (prev ? 0 : stretch), folded: folded(s) })
+    }
+    return placed
   }
-  const yOf = (at: Date) => {
+  let stretch = 0
+  if (mock === 'stretch') {
+    // Only when a label would sit nearer another dash than its own; then stretch the
+    // stage we're in now just enough for the first change's label to sit level with it.
+    const at0 = r.ticks.map((t) => yAt(layout(0), t.at))
+    const tops0 = spreadLabels([LINE_PX / 2, ...at0], LINE_PX).slice(1)
+    const wrong = at0.some((a, i) => {
+      const mid = tops0[i] + LINE_PX / 2
+      return at0.some((b, j) => j !== i && Math.abs(mid - b) < Math.abs(mid - a))
+    })
+    if (wrong && at0.length) stretch = Math.max(0, LINE_PX * 1.5 - at0[0])
+  }
+  const placed = layout(stretch)
+  const yOf = (at: Date) => yAt(placed, at)
+  function yAt(placed: { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean }[], at: Date) {
     const p = placed.find((p) => at >= p.s.from && at <= p.s.to)!
-    return p.folded ? p.top + (at.getTime() === p.s.from.getTime() ? 0 : p.h) : p.top + (at.getTime() - p.s.from.getTime()) * perMs
+    if (p.folded) return p.top + (at.getTime() === p.s.from.getTime() ? 0 : p.h)
+    // In the stretched first stage, moments are spread over its whole (taller) height.
+    const k = p.h / Math.max(1, ms(p.s) * perMs)
+    return p.top + (at.getTime() - p.s.from.getTime()) * perMs * (p.top === 0 ? k : 1)
   }
   const today = ukParts(r.from).date
   const day = r.midnight?.day
@@ -141,7 +164,13 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
           <div key={i} className="ribbon-vlabel ribbon-vnow" style={{ top: l.top }}>Now {clock(r.from)} <span>{nowLight(r).band}{nowLight(r).left && ` (${nowLight(r).left})`}</span></div>
         ) : l.tick ? (
           <div key={i}>
-            <div className="ribbon-vmark" style={{ top: l.at }} />
+            {mock === 'lines' && Math.abs(l.top + LINE_PX / 2 - l.at) > 2 ? (
+              <svg className="ribbon-vlead" style={{ top: Math.min(l.at, l.top + LINE_PX / 2) - 1, height: Math.abs(l.top + LINE_PX / 2 - l.at) + 2 }}>
+                <polyline fill="none" points={l.at < l.top + LINE_PX / 2
+                  ? `0,1 4,1 12,${Math.abs(l.top + LINE_PX / 2 - l.at) + 1}`
+                  : `0,${Math.abs(l.top + LINE_PX / 2 - l.at) + 1} 4,${Math.abs(l.top + LINE_PX / 2 - l.at) + 1} 12,1`} />
+              </svg>
+            ) : <div className="ribbon-vmark" style={{ top: l.at }} />}
             <div className="ribbon-vlabel" style={{ top: l.top }}>
               <b className="mono">{day && ukParts(l.tick.at).date !== today ? `${day} ` : ''}{clock(l.tick.at)}</b> {l.tick.label}
             </div>

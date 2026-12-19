@@ -91,6 +91,9 @@ build; Chromium at 390px with touch, light and dark, December 19th at 05:50, 06:
 (summer within 5px; March's later labels drift as before), the fold opening and closing; at 1200px no line; no errors,
 no sideways scroll. Pictures `final/`. **Couldn't check:** a real phone over time (John will, live).
 Merged to `main` at John's word; Vercel's production build completed. The branch was then deleted with "Delete merged branches" (trial run, then the real run); `main` is the only branch.
+**Round 4, PARKED (same day):** angled-line mock-ups for labels that drift further down the strip (March evenings) are on
+the branch `claude/sleepy-hamilton-kzv5x7` (not merged; its notes describe them): A, lines only where a label has drifted, and
+B, crowded runs centred on their dashes (recommended). John is getting a second opinion before choosing.
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

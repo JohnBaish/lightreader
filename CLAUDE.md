@@ -91,6 +91,14 @@ build; Chromium at 390px with touch, light and dark, December 19th at 05:50, 06:
 (summer within 5px; March's later labels drift as before), the fold opening and closing; at 1200px no line; no errors,
 no sideways scroll. Pictures `final/`. **Couldn't check:** a real phone over time (John will, live).
 Merged to `main` at John's word; Vercel's production build completed. The branch was then deleted with "Delete merged branches" (trial run, then the real run); `main` is the only branch.
+**Round 4 (same day, branch `claude/sleepy-hamilton-kzv5x7`, not merged), John:** on March 20th 2027 at 17:30 the
+labels further down still drift onto the wrong dashes (spring and autumn twilight stages are 34 to 41 minutes, 16 to 20px, less
+than a line); keep the stages in proportion and try angled lines. Mock-up switch: `?ribbon=lines` (labels as now, an angled line
+only for a label more than half a line from its dash) and `?ribbon=centre` (`centreLabels()` in `ribbon.ts`: each crowded run
+centred on its dashes, some labels above their dash and some below, lines only where still needed; the opening run gets a
+little more room above "now" to centre too). `round4/`, each picture: now, lines, centre; March 20th at 17:30 and March 21st at 03:45,
+December 19th at 06:34, June 21st at 21:05, light and dark, 390px with touch. Checks 14 + 18 + 15, tsc, lint, build; no
+errors, no sideways scroll. Waiting for John's choice.
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

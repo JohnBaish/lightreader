@@ -100,6 +100,24 @@ export function openingStretch(anchors: number[], gap: number): number {
   return anchors.length && anchors[0] < gap ? gap * 1.5 - anchors[0] : 0
 }
 
+/** Like spreadLabels, but each crowded run of labels is centred on its dashes, so some
+ *  sit above their dash and some below; no label's top above `min`. MOCK-UP (December 19th). */
+export function centreLabels(anchors: number[], gap: number, min = -Infinity): number[] {
+  const runs: { i: number; n: number; top: number }[] = []
+  anchors.forEach((a, i) => {
+    runs.push({ i, n: 1, top: Math.max(min, a - gap / 2) })
+    while (runs.length > 1) {
+      const b = runs[runs.length - 1]
+      const p = runs[runs.length - 2]
+      if (p.top + p.n * gap <= b.top) break
+      const n = p.n + b.n
+      const mean = anchors.slice(p.i, p.i + n).reduce((sum, x) => sum + x, 0) / n
+      runs.splice(-2, 2, { i: p.i, n, top: Math.max(min, mean - (n - 1) * gap / 2 - gap / 2) })
+    }
+  })
+  return runs.flatMap((r) => Array.from({ length: r.n }, (_, k) => r.top + k * gap))
+}
+
 /** Where each label goes beside the strip: above or below it, in the near or far row.
  *  `spans` are each label's left and right edges in pixels, and `marks` where each points
  *  to, in order. As in the mock-up the labels alternate above and below; one that would

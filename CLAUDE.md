@@ -72,6 +72,10 @@ another dash than its own (John's rule); the rest stays to scale. `?ribbon=lines
 dash with an angled line (`.ribbon-vlead`). Pictures in `design/previews/ribbon-labels-2026-12-19/` (each picture shows the page as it is now,
 stretched, then with lines, for Caversham at 06:34 and 15:40 on December 19th and 21:05 on June 21st 2027, light and dark, 390px with touch),
 script `shot.cjs`. Checked: tsc, lint, build; no errors, no sideways scroll. Waiting for John's choice; the switch to be removed once he chooses.
+**Round 2 (same day), John:** the angled lines hinder reading, and stretching misleads unless marked. Three more, same
+times (`round2/`, each picture: now, pointer, hatch, dashed): `?ribbon=pointer` (his idea) keeps the strip to scale but starts it
+lower, with one angled line from its top up to "Now"; `?ribbon=hatch` stretches as before with the added part hatched;
+`?ribbon=dashed` outlines the stretched block. Checked as before.
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

@@ -99,6 +99,8 @@ body { margin: 0; background: var(--color-bg); }
 .ribbon-vmark { position: absolute; left: 22px; width: 8px; height: 1px; background: var(--color-text); }
 .ribbon-vlead { position: absolute; left: 22px; width: 13px; overflow: visible; }
 .ribbon-vlead polyline { stroke: var(--color-text); stroke-width: 1; }
+.ribbon-vstrip .ribbon-hatch { background: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--color-surface) 75%, transparent) 3px 6px); }
+.ribbon-vstrip .ribbon-dashed { border: 2px dashed var(--color-text); border-radius: 8px 8px 0 0; }
 .ribbon-vlabel { position: absolute; left: 36px; right: 0; font-size: 13.5px; line-height: 21px; white-space: nowrap; }
 .ribbon-fold-note { font-size: 12px; color: var(--color-accent-700); background: none; border: 0; padding: 0; text-align: left; font-family: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .ribbon-vstrip button { position: absolute; left: 0; right: 0; border: 0; padding: 0; cursor: pointer; }

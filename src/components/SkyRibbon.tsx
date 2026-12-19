@@ -109,8 +109,8 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
     }
     return placed
   }
-  let stretch = 0
-  if (mock === 'stretch') {
+  let need = 0
+  if (['stretch', 'hatch', 'dashed', 'pointer'].includes(mock)) {
     // Only when a label would sit nearer another dash than its own; then stretch the
     // stage we're in now just enough for the first change's label to sit level with it.
     const at0 = r.ticks.map((t) => yAt(layout(0), t.at))
@@ -119,10 +119,15 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
       const mid = tops0[i] + LINE_PX / 2
       return at0.some((b, j) => j !== i && Math.abs(mid - b) < Math.abs(mid - a))
     })
-    if (wrong && at0.length) stretch = Math.max(0, LINE_PX * 1.5 - at0[0])
+    if (wrong && at0.length) need = Math.max(0, LINE_PX * 1.5 - at0[0])
   }
+  // pointer: the strip, still to scale, starts lower, with one angled line from its top
+  // up to "Now". The others stretch the stage we're in now (hatch: the added part hatched;
+  // dashed: the stretched block outlined).
+  const shift = mock === 'pointer' ? need : 0
+  const stretch = mock === 'pointer' ? 0 : need
   const placed = layout(stretch)
-  const yOf = (at: Date) => yAt(placed, at)
+  const yOf = (at: Date) => yAt(placed, at) + shift
   function yAt(placed: { s: Ribbon['segments'][number]; top: number; h: number; folded: boolean }[], at: Date) {
     const p = placed.find((p) => at >= p.s.from && at <= p.s.to)!
     if (p.folded) return p.top + (at.getTime() === p.s.from.getTime() ? 0 : p.h)
@@ -151,14 +156,21 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
 
   return (
     <div className="ribbon-narrow">
-      <div className="ribbon-column" style={{ height: placed.reduce((a, p) => a + p.h, 0) }}>
-        <div className="ribbon-vstrip">
+      <div className="ribbon-column" style={{ height: placed.reduce((a, p) => a + p.h, 0) + shift }}>
+        {shift > 0 && (
+          <svg className="ribbon-vlead" style={{ top: 0, height: shift + 1 }}>
+            <polyline fill="none" points={`0,${shift} 4,${shift} 12,${LINE_PX / 2}`} />
+          </svg>
+        )}
+        <div className="ribbon-vstrip" style={{ top: shift }}>
           {placed.map((p, i) => long(p.s) ? (
             <button key={i} type="button" className={`band-${p.s.band}${p.folded ? ' folded' : ''}`} style={{ top: p.top, height: p.h }}
               aria-expanded={open} aria-label={open ? 'Fold true night' : 'Open true night out to scale'} onClick={() => setOpen(!open)} />
           ) : (
             <div key={i} className={`band-${p.s.band}`} style={{ top: p.top, height: p.h }} />
           ))}
+          {mock === 'hatch' && stretch > 0 && <div className="ribbon-hatch" style={{ top: 0, height: stretch }} />}
+          {mock === 'dashed' && stretch > 0 && <div className="ribbon-dashed" style={{ top: 0, height: placed[0].h }} />}
         </div>
         {labels.map((l, i) => l.now ? (
           <div key={i} className="ribbon-vlabel ribbon-vnow" style={{ top: l.top }}>Now {clock(r.from)} <span>{nowLight(r).band}{nowLight(r).left && ` (${nowLight(r).left})`}</span></div>

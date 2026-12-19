@@ -10,7 +10,7 @@ import { clockNote, compareDate, comparePlace, readTarget } from '../src/lib/com
 import { headline } from '../src/lib/headline.ts'
 import { lightAtYear, yearChanges } from '../src/lib/lightAtYear.ts'
 import { makeContext } from '../src/lib/sentences/index.ts'
-import { openingStretch, placeLabels, ribbon, spreadLabels, nowLight } from '../src/lib/ribbon.ts'
+import { openingStretch, placeLabels, ribbon, centreLabels, nowLight } from '../src/lib/ribbon.ts'
 import { dayFigures, daysFigures } from '../src/lib/sun.ts'
 import { dayDetail, yearView } from '../src/lib/yearView.ts'
 import { describeToward, townsBetween } from '../src/lib/towns.ts'
@@ -71,7 +71,14 @@ check('labels: none overlap, and a far-row line never crosses a near-row label',
       }
     }
   }
-  assert.deepEqual(spreadLabels([0, 5, 6, 100], 21), [-10.5, 10.5, 31.5, 89.5])
+  // A phone's labels: a crowded run centred on its dashes (John, December 19th, option B),
+  // one line apart, never above the line given.
+  const round = (xs: number[]) => xs.map((x) => Math.round(x * 100) / 100)
+  assert.deepEqual(round(centreLabels([0, 5, 6, 100], 21)), [-27.83, -6.83, 14.17, 89.5])
+  assert.deepEqual(centreLabels([50, 100, 150], 21), [39.5, 89.5, 139.5])
+  assert.deepEqual(centreLabels([10, 30], 21, 21), [21, 42])
+  // March 20th 2027, 17:30, Caversham: twilight stages shorter than a line.
+  assert.deepEqual(round(centreLabels([100, 120, 138, 156], 21)), [86.5, 107.5, 128.5, 149.5])
   // A phone's labels kept level with their dashes: nothing when each is nearest its own
   // dash; when the next change is close, enough for its label to sit level with it.
   assert.equal(openingStretch([], 21), 0)

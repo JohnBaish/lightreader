@@ -6,7 +6,7 @@
 import { BANDS, BAND_LABEL } from '../lib/bands.ts'
 import { clock, duration } from '../lib/format.ts'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { along, FOLD_LONGER_THAN, nowLight, openingStretch, placeLabels, spreadLabels, type Ribbon } from '../lib/ribbon.ts'
+import { along, FOLD_LONGER_THAN, nowLight, centreLabels, openingStretch, placeLabels, type Ribbon } from '../lib/ribbon.ts'
 import { ukParts } from '../lib/ukTime.ts'
 
 /** The key, in two groups that each stay together, so when it wraps on a phone "Very dark"
@@ -119,7 +119,15 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
   // "now", so the labels sit level with their dashes; everything from now on stays to
   // scale, and one angled line joins the "Now" words to where now really is (John,
   // December 19th).
-  const extra = openingStretch(r.ticks.map((t) => yAt(layout(0), t.at)), LINE_PX)
+  // When it is stretched, a little more room may be needed for the first run of labels to
+  // centre on its dashes without riding up into "Now".
+  const at0 = r.ticks.map((t) => yAt(layout(0), t.at))
+  let extra = openingStretch(at0, LINE_PX)
+  if (extra > 0) {
+    const longEnd = r.segments.findIndex(long)
+    const anchors = longEnd >= 0 ? at0.filter((a) => a < yAt(layout(0), r.segments[longEnd].from) + 1) : at0
+    while (extra < 200 && centreLabels(anchors.map((a) => a + extra), LINE_PX)[0] < LINE_PX) extra++
+  }
   const placed = layout(extra)
   const yOf = (at: Date) => yAt(placed, at)
   const today = ukParts(r.from).date
@@ -138,7 +146,10 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
       ...placed.filter((p) => long(p.s)).map((p) => ({ at: p.top + p.h / 2, fold: `${BAND_LABEL['true-night']}${p.s.from.getTime() === r.from.getTime() ? '' : `, ${duration(ms(p.s))}`} ${open ? '(tap to fold)' : '(folded: tap to extend)'}` })),
     ].sort((a, b) => a.at - b.at),
   ]
-  const tops = spreadLabels(entries.map((e) => e.at), LINE_PX)
+  // Each crowded run of labels is centred on its dashes, so some sit a little above their
+  // dash and some a little below, and none drifts onto the wrong one (John chose option B,
+  // December 19th). "Now" keeps the first line.
+  const tops = [0, ...centreLabels(entries.slice(1).map((e) => e.at), LINE_PX, LINE_PX)]
   const labels = entries.map((e, i) => ({ ...e, top: tops[i] }))
 
   return (
@@ -161,7 +172,17 @@ export function SkyRibbonNarrow({ r }: { r: Ribbon }) {
           <div key={i} className="ribbon-vlabel ribbon-vnow" style={{ top: l.top }}>Now {clock(r.from)} <span>{nowLight(r).band}{nowLight(r).left && ` (${nowLight(r).left})`}</span></div>
         ) : l.tick ? (
           <div key={i}>
-            <div className="ribbon-vmark" style={{ top: l.at }} />
+            {/* A label still more than half a line from its dash (squeezed under "Now")
+                is joined to it by an angled line. */}
+            {Math.abs(l.top + LINE_PX / 2 - l.at) > LINE_PX / 2 ? (() => {
+              const mid = l.top + LINE_PX / 2
+              const h = Math.abs(mid - l.at)
+              return (
+                <svg className="ribbon-vlead" style={{ top: Math.min(l.at, mid) - 1, height: h + 2 }} aria-hidden="true">
+                  <polyline fill="none" points={l.at < mid ? `0,1 4,1 12,${h + 1}` : `0,${h + 1} 4,${h + 1} 12,1`} />
+                </svg>
+              )
+            })() : <div className="ribbon-vmark" style={{ top: l.at }} />}
             <div className="ribbon-vlabel" style={{ top: l.top }}>
               <b className="mono">{day && ukParts(l.tick.at).date !== today ? `${day} ` : ''}{clock(l.tick.at)}</b> {l.tick.label}
             </div>

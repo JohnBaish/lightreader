@@ -90,6 +90,7 @@ build; Chromium at 390px with touch, light and dark, December 19th at 05:50, 06:
 2027 at 21:05 and March 20th 2027 at 17:30: the line only where wanted, the first four labels level with their dashes
 (summer within 5px; March's later labels drift as before), the fold opening and closing; at 1200px no line; no errors,
 no sideways scroll. Pictures `final/`. **Couldn't check:** a real phone over time (John will, live).
+Merged to `main` at John's word; Vercel's production build completed. The branch was then deleted with "Delete merged branches" (trial run, then the real run); `main` is the only branch.
 
 ### November 29th 2026: "Getting light" and "Getting dark" in Day by day; live (branch `claude/half-light-lightreader-layout-0dtncw`, merged the same day; Claude Code)
 

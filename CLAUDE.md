@@ -62,6 +62,28 @@ Key points:
 
 ## Log
 
+### December 20th 2026: "Use my location": mock-ups for John (branch `claude/sleepy-hamilton-kzv5x7`, not merged; Claude Code)
+
+**John** asked for "Use my location" beside the postcode box, and agreed the approach: the nearest postcode district,
+found on the device; only the district kept, never the position; a message outside England or when not allowed.
+**Found while testing:** a distance limit alone can't work. Kielder is 23.5 km from its district centre (NE48), but Cardiff
+is 21 km from Weston-super-Mare's, so no limit lets in one and keeps out the other. So places in Wales or Scotland are refused
+using the countries' outlines: ONS "Countries (December 2023) Boundaries UK BUC" (downloaded today; Open Government Licence,
+credit line to confirm), kept only near England and simplified to about a kilometre (`src/data/border.json`, 17 KB, 5.6 KB
+compressed, loaded only when the button is tapped). Anywhere else over 35 km from a district centre (at sea, abroad) is refused
+too: Lundy is 34.8 km from Bideford's, Calais 44.3 km from Dover's. Tested: Caversham → RG4; Kielder, Alwinton, Cross Fell,
+Princetown, Holy Island, St Agnes, Longtown, Cornhill-on-Tweed, 19 km off Brighton → their nearest district; Cardiff, Monmouth,
+Wrexham, Knighton, Hay-on-Wye (town), Gretna, Coldstream, Edinburgh → refused as Wales or Scotland; Calais, Douglas → refused.
+Chepstow (right on the border) comes out as Thornbury (BS35): places within about a kilometre of the border may land either side.
+**What:** `src/lib/locate.ts` (`placeFor()`, `devicePosition()`; a rough, quick fix, up to 15 seconds); in `PostcodeBox.tsx`, "or
+[Use my location]" under the box (44px on a phone), "Finding your location…" while waiting, then it chooses the district exactly as
+typing would, or shows one of the messages; the note under the box now ends "nothing you type, and no location, is sent anywhere by
+Lightreader." All wording drafts. Pictures `design/previews/use-my-location-2026-12-20/` (`sheet-*.png`: button, Wales, outside
+England, not allowed, found; phone 390px with touch and computer 1200px, light and dark), script `shot.cjs`. **Checked:** tsc,
+lint, build; Chromium with a faked position: each message as above, only `lightreader.postcode` stored (RG4), no errors, no sideways
+scroll. **Couldn't check:** a real phone's permission prompt, or the Home Screen version. **Still to do once agreed:** the spec, the
+opening page's "How do I use Lightreader?", "About these figures", the footer and the credit line; a build script for the outlines.
+
 ### December 19th 2026: phone ribbon labels kept level with their dashes: mock-ups (branch `claude/sleepy-hamilton-kzv5x7`, not merged; Claude Code)
 
 **John** (from his iPhone at 06:34): with 8 minutes of very dark left, the phone ribbon's labels are pushed down a line

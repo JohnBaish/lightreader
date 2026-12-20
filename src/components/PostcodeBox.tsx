@@ -3,10 +3,37 @@
 
 import { useState, type FormEvent } from 'react'
 import { district, outwardCode, type District } from '../lib/postcode.ts'
+import { devicePosition, placeFor } from '../lib/locate.ts'
+
+// Draft wording for John (December 20th 2026).
+const NOT_ENGLAND = 'Lightreader currently covers England only, so type an England postcode instead.'
+const LOCATE_ERROR: Record<number, string> = {
+  0: "This browser can't share your location. Type a postcode instead.",
+  1: "Lightreader wasn't allowed to use your location. You can allow it in your browser's settings, or type a postcode instead.",
+  2: "Your location couldn't be found just now. Try again, or type a postcode.",
+  3: "Your location couldn't be found just now. Try again, or type a postcode.",
+}
 
 export function PostcodeBox({ onChoose, onCancel }: { onChoose: (d: District) => void; onCancel?: () => void }) {
   const [typed, setTyped] = useState('')
   const [error, setError] = useState('')
+  const [finding, setFinding] = useState(false)
+  const canLocate = typeof navigator !== 'undefined' && 'geolocation' in navigator
+
+  async function locate() {
+    setError('')
+    setFinding(true)
+    try {
+      const { lat, lon } = await devicePosition()
+      const found = await placeFor(lat, lon)
+      if (found.kind === 'found') return onChoose(found.d)
+      setError(found.kind === 'country' ? `Your location seems to be in ${found.country}. ${NOT_ENGLAND}` : `Your location seems to be outside England. ${NOT_ENGLAND}`)
+    } catch (code) {
+      setError(LOCATE_ERROR[typeof code === 'number' ? code : 2] ?? LOCATE_ERROR[2])
+    } finally {
+      setFinding(false)
+    }
+  }
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -32,8 +59,25 @@ export function PostcodeBox({ onChoose, onCancel }: { onChoose: (d: District) =>
         <button className="btn btn-primary" type="submit">Show</button>
         {onCancel && <button className="btn btn-secondary" type="button" onClick={onCancel}>Cancel</button>}
       </div>
+      {canLocate && (
+        <div className="locate-row">
+          <span className="muted">or</span>
+          <button className="btn btn-secondary" type="button" onClick={locate} disabled={finding}>
+            <LocateIcon /> {finding ? 'Finding your location…' : 'Use my location'}
+          </button>
+        </div>
+      )}
       {error && <div className="choose-error" id="pc-error" role="alert">{error}</div>}
-      <div className="note">Only the first half (RG1) is used. Saved on this device only: nothing you type is sent anywhere.</div>
+      <div className="note">Only the first half (RG1) is used. Saved on this device only: nothing you type, and no location, is sent anywhere by Lightreader.</div>
     </form>
+  )
+}
+
+/** A small location arrow, in the text colour. */
+function LocateIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px' }}>
+      <path d="M3 11l18-8-8 18-2-8-8-2z" />
+    </svg>
   )
 }

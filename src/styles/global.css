@@ -48,6 +48,9 @@ body { margin: 0; background: var(--color-bg); }
 .welcome h2 { margin: 0; }
 .welcome p { margin: 0; }
 .postcode-box { max-width: 560px; }
+/* "or Use my location" under the postcode box (draft, December 20th 2026). */
+.locate-row { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-2); }
+.locate-row .btn:disabled { opacity: 0.7; cursor: progress; }
 
 /* Today */
 .today { padding: var(--space-5, 20px) var(--space-6); }
@@ -299,7 +302,7 @@ body { margin: 0; background: var(--color-bg); }
      and gains a larger tap area around it. */
   .chip button { width: 36px; height: 36px; position: relative; }
   .chip button::after { content: ''; position: absolute; inset: -4px; }
-  .choose-row .input, .choose-row .btn { min-height: 44px; }
+  .choose-row .input, .choose-row .btn, .locate-row .btn { min-height: 44px; }
   .link-button, .ribbon-fold-note { min-height: 44px; display: inline-flex; align-items: center; }
   .chip-button { min-height: 44px; }
   .about-row { grid-template-columns: 1fr; gap: 0; }

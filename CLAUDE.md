@@ -83,6 +83,8 @@ England, not allowed, found; phone 390px with touch and computer 1200px, light a
 lint, build; Chromium with a faked position: each message as above, only `lightreader.postcode` stored (RG4), no errors, no sideways
 scroll. **Couldn't check:** a real phone's permission prompt, or the Home Screen version. **Still to do once agreed:** the spec, the
 opening page's "How do I use Lightreader?", "About these figures", the footer and the credit line; a build script for the outlines.
+**Then (same day), John:** use the other sites' location picture. The button now has Trainchecker's "locate" target (Lucide's
+drawing at stroke width 2.75, from its `Icon.tsx`) instead of an arrow. Pictures refreshed; tsc, lint, build; no errors.
 
 ### December 19th 2026: phone ribbon labels kept level with their dashes: mock-ups (branch `claude/sleepy-hamilton-kzv5x7`, not merged; Claude Code)
 

@@ -73,11 +73,12 @@ export function PostcodeBox({ onChoose, onCancel }: { onChoose: (d: District) =>
   )
 }
 
-/** A small location arrow, in the text colour. */
+/** The "locate" target, as Trainchecker's "Near me" button (Lucide's drawing, at stroke width 2.75:
+ *  house style §1). */
 function LocateIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px' }}>
-      <path d="M3 11l18-8-8 18-2-8-8-2z" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-3px' }}>
+      <path d="M2 12h3" /><path d="M19 12h3" /><path d="M12 2v3" /><path d="M12 19v3" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" />
     </svg>
   )
 }

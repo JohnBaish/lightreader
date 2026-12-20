@@ -10,7 +10,7 @@ Drafted with John on Tuesday October 27th 2026, for Claude Code to turn into a s
 - **Audience:** enthusiasts.
 - **Purpose:** usable information about when the light comes and goes, measured against everyday activities. Local clock time is what matters most.
 - **Coverage:** England first, like Hindcaster. Scotland, Wales and Northern Ireland can come later.
-- **Location:** by postcode only, at postcode-district precision.
+- **Location:** by postcode only, at postcode-district precision. *(John, December 20th 2026: also "Use my location", which finds the nearest postcode district on the device and keeps only the district.)*
 - **Name:** Lightreader. The name plays on reading the light, light reading, and a photographer's light reading.
 - **Address:** lightreader.baish.net (John, October 27th 2026).
 - **House rules:** follows HOUSE-STYLE.md, the wording rules and the ways of working, the same as the other tools. It is described as "a free-to-use personal project by John Baish". Update the hub's title and description when it launches.

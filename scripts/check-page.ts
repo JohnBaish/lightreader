@@ -16,6 +16,7 @@ import { dayDetail, yearView } from '../src/lib/yearView.ts'
 import { describeToward, townsBetween } from '../src/lib/towns.ts'
 import { arrange, bestSplit } from '../src/lib/layout.ts'
 import { pace, rate } from '../src/lib/pace.ts'
+import { placeFor } from '../src/lib/locate.ts'
 import { addMonths } from '../src/lib/year.ts'
 
 let passed = 0
@@ -297,5 +298,29 @@ check('pace of change: the day\'s change, the next week, and the fastest, past o
     'The most it increases in a year is 3m\u00a058s a day, around March 18th.',
   ])
 })
+
+// "Use my location" (John, December 20th): the nearest district, Wales and Scotland refused, far away refused
+{
+  const want: [string, number, number, string][] = [
+    ['Caversham', 51.468, -0.973, 'RG4'],
+    ['Kielder', 55.234, -2.583, 'NE48'],
+    ['Holy Island', 55.669, -1.801, 'NE70'],
+    ['Longtown', 55.006, -2.968, 'CA6'],
+    ['Cardiff', 51.481, -3.179, 'Wales'],
+    ['Monmouth', 51.812, -2.716, 'Wales'],
+    ['Wrexham', 53.046, -2.993, 'Wales'],
+    ['Gretna', 54.995, -3.065, 'Scotland'],
+    ['Edinburgh', 55.953, -3.189, 'Scotland'],
+    ['Calais', 50.95, 1.86, 'far'],
+    ['Douglas', 54.15, -4.48, 'far'],
+  ]
+  for (const [name, lat, lon, expect] of want) {
+    const r = await placeFor(lat, lon)
+    const got = r.kind === 'found' ? r.d.code : r.kind === 'country' ? r.country : 'far'
+    assert.equal(got, expect, name)
+  }
+  passed++
+  console.log('ok  use my location: the nearest district, Wales and Scotland refused, far away refused')
+}
 
 console.log(`\n${passed} checks passed`)

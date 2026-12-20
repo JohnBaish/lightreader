@@ -3,7 +3,8 @@
 
 import { useState, type FormEvent } from 'react'
 import { district, outwardCode, type District } from '../lib/postcode.ts'
-import { devicePosition, placeFor } from '../lib/locate.ts'
+import { devicePosition } from '../lib/devicePosition.ts'
+import { placeFor } from '../lib/locate.ts'
 
 // Draft wording for John (December 20th 2026).
 const NOT_ENGLAND = 'Lightreader currently covers England only, so type an England postcode instead.'

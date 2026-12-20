@@ -176,6 +176,7 @@ export default function App() {
           {' '}Contact: workshop@baish.net. We don't record anything you do here, apart from anonymous visit statistics (no cookies, no personal data) showing us how the site is used.
           {' '}Your device, rather than the website, stores your recent selections, so the page opens the same way next time.
           <br />{POSTCODE_CREDITS.map((c) => c.replace(/([^.])$/, '$1.')).join(' ')}
+          {' '}Country outlines for "Use my location": Source: Office for National Statistics licensed under the Open Government Licence v.3.0.
           {' '}Calculated with <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer" className="footer-link">Astronomy Engine</a> (MIT licence).
         </footer>
       </main>

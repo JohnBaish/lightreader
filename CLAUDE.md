@@ -86,6 +86,21 @@ opening page's "How do I use Lightreader?", "About these figures", the footer an
 **Then (same day), John:** use the other sites' location picture. The button now has Trainchecker's "locate" target (Lucide's
 drawing at stroke width 2.75, from its `Icon.tsx`) instead of an arrow. Pictures refreshed; tsc, lint, build; no errors.
 
+### December 20th 2026: "Use my location" live (branch `claude/sleepy-hamilton-kzv5x7`, merged the same day; Claude Code)
+
+**John:** "No changes to the wording. Please merge to Main." Before merging: `devicePosition()` moved to
+`src/lib/devicePosition.ts` so the checks (run in Node) can load `locate.ts`; the outlines are imported
+as JSON explicitly; a check of `placeFor` (Caversham, Kielder, Holy Island, Longtown found; Cardiff,
+Monmouth, Wrexham, Gretna, Edinburgh refused by country; Calais, Douglas refused as far away); the footer
+gains the ONS credit, "Country outlines for "Use my location": Source: Office for National Statistics
+licensed under the Open Government Licence v.3.0." (ONS's usual wording; John to change if he likes);
+SPEC §1 annotated. **Verified:** tsc, lint, checks (14 + 18 + 16), build; Chromium at 390px with touch
+and 1200px, faked positions: RG4 chosen and only the district stored, the Wales and outside-England
+messages, the credit shown, no errors, no sideways scroll. **Not done:** the opening page's "How do I use
+Lightreader?" and "About these figures" don't mention the button yet (new wording for John); a build
+script for `border.json` (made by a one-off script from the ONS download). **Couldn't check:** a real
+phone's permission prompt, or the Home Screen version.
+
 ### December 19th 2026: phone ribbon labels kept level with their dashes: mock-ups (branch `claude/sleepy-hamilton-kzv5x7`, not merged; Claude Code)
 
 **John** (from his iPhone at 06:34): with 8 minutes of very dark left, the phone ribbon's labels are pushed down a line

@@ -12,7 +12,7 @@ export function OpeningAbout() {
       <details>
         <summary>What does Lightreader show?</summary>
         <p>
-          Type a postcode and Lightreader shows today’s sunrise and sunset, how much daylight there is, and when each
+          Type a postcode, or use your location, and Lightreader shows today’s sunrise and sunset, how much daylight there is, and when each
           stage of twilight starts and ends. It also shows the next 24 hours as a strip of light and dark, whether it’s
           light at times you choose, how the length of the day changes through the year, and how your times compare with
           other dates and places.
@@ -42,11 +42,11 @@ export function OpeningAbout() {
       <details>
         <summary>How do I use Lightreader?</summary>
         <ol>
-          <li>Type your postcode, or just its first half (like RG1), and press Show.</li>
+          <li>Type your postcode, or just its first half (like RG1), and press Show. Or tap “Use my location”, and Lightreader will find your postcode district for you.</li>
           <li>Scroll down for the next 24 hours, the weeks ahead and the whole year, and add times of day you want to check.</li>
           <li>Use Compare to set your times against another date, like Christmas, or another place.</li>
         </ol>
-        <p>Your postcode is remembered on this device only. Nothing you type is sent anywhere.</p>
+        <p>Your postcode is remembered on this device only. Nothing you type is sent anywhere, and if you use your location, only the postcode district it finds is kept.</p>
       </details>
     </section>
   )

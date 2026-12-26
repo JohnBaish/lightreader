@@ -25,7 +25,7 @@ export function About() {
       </dl>
       <p>
         The times are worked out in your browser for the middle of your postcode district, with Astronomy Engine, a
-        free astronomy library. They're in UK clock time (GMT or BST), rounded to the nearest minute. Sunrise and sunset
+        free astronomy library. If you use your location, Lightreader uses the nearest postcode district. They're in UK clock time (GMT or BST), rounded to the nearest minute. Sunrise and sunset
         allow for the way the air bends the light near the horizon.
       </p>
       <p>

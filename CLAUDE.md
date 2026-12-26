@@ -86,6 +86,15 @@ opening page's "How do I use Lightreader?", "About these figures", the footer an
 **Then (same day), John:** use the other sites' location picture. The button now has Trainchecker's "locate" target (Lucide's
 drawing at stroke width 2.75, from its `Icon.tsx`) instead of an arrow. Pictures refreshed; tsc, lint, build; no errors.
 
+### December 26th 2026: "Use my location" in the opening page's help and "About these figures" (branch `claude/sleepy-hamilton-kzv5x7`, not merged; Claude Code)
+
+**John** agreed all three drafts. `OpeningAbout.tsx`: "Type a postcode, or use your location, and Lightreader shows…";
+step 1 adds "Or tap “Use my location”, and Lightreader will find your postcode district for you."; the closing line adds
+", and if you use your location, only the postcode district it finds is kept." `About.tsx`: "If you use your location,
+Lightreader uses the nearest postcode district." after the Astronomy Engine sentence. **Verified:** tsc, lint, checks
+(14 + 18 + 16), build; Chromium at 390px with touch and 1200px, light and dark: the wording as above, no errors, no sideways
+scroll. Pictures `design/previews/use-my-location-2026-12-20/wording/`.
+
 ### December 20th 2026: "Use my location" live (branch `claude/sleepy-hamilton-kzv5x7`, merged the same day; Claude Code)
 
 **John:** "No changes to the wording. Please merge to Main." Before merging: `devicePosition()` moved to
